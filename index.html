@@ -1,0 +1,4719 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="狼人殺上帝講稿與全能記錄器：支援 10 人與 12 人局、自訂板子、即時身分登記、夜晚與白天完整流程、魔術師/攝夢人/獵魔人/石像鬼等特殊角色規則防呆、屠邊勝負判定、發言計時器與復盤輸出。" />
+  <title>狼人殺上帝講稿與全能記錄器（10人 / 12人局）</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #0d1015;
+      --bg-surface: #141922;
+      --bg-raised: #1b222e;
+      --bg-interactive: #232c3c;
+      --bg-script: #11161f;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-main: #f2efe9;
+      --text-secondary: #c5ccd8;
+      --text-muted: #8b96a8;
+
+      --gold: #e0a842;
+      --gold-soft: rgba(224, 168, 66, 0.15);
+      --wolf: #df5555;
+      --wolf-soft: rgba(223, 85, 85, 0.16);
+      --good: #38b07b;
+      --good-soft: rgba(56, 176, 123, 0.16);
+      --info: #4d94e6;
+      --info-soft: rgba(77, 148, 230, 0.16);
+      --lover: #e0768f;
+      --lover-soft: rgba(224, 118, 143, 0.16);
+      --copper: #d88547;
+      --copper-soft: rgba(216, 133, 71, 0.16);
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.32);
+      --script-font-size: 1.02rem;
+    }
+
+    body.large-text {
+      --script-font-size: 1.18rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 50% at 50% -10%, rgba(224, 168, 66, 0.07), transparent 65%),
+        var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding-bottom: 72px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    /* Header */
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(180deg, #181f2b 0%, #131822 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--bg-base);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .top-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .top-tab:hover {
+      color: var(--text-main);
+      background: var(--bg-raised);
+    }
+
+    .top-tab.active {
+      background: var(--gold);
+      color: #14120e;
+    }
+
+    /* Win Banner */
+    .win-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .win-banner.show { display: flex; }
+    .win-banner.good {
+      background: linear-gradient(135deg, rgba(56, 176, 123, 0.22), rgba(20, 25, 34, 0.96));
+      border-color: rgba(56, 176, 123, 0.5);
+    }
+    .win-banner.wolf {
+      background: linear-gradient(135deg, rgba(223, 85, 85, 0.22), rgba(20, 25, 34, 0.96));
+      border-color: rgba(223, 85, 85, 0.5);
+    }
+    .win-banner.special {
+      background: linear-gradient(135deg, rgba(224, 118, 143, 0.22), rgba(20, 25, 34, 0.96));
+      border-color: rgba(224, 118, 143, 0.5);
+    }
+
+    .win-banner-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .win-banner-sub {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Sub Navigation */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tab {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .sub-tab:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      background: var(--bg-raised);
+    }
+
+    .sub-tab.active {
+      background: var(--info-soft);
+      color: #93c4ff;
+      border-color: rgba(77, 148, 230, 0.48);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-raised);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-interactive);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn.sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn.primary {
+      background: var(--gold);
+      color: #14120e;
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--gold); }
+
+    .btn.danger {
+      background: var(--wolf-soft);
+      color: #ff9c9c;
+      border-color: rgba(223, 85, 85, 0.35);
+    }
+    .btn.danger:hover:not(:disabled) { background: rgba(223, 85, 85, 0.25); }
+
+    .btn.success {
+      background: var(--good-soft);
+      color: #7ee3b5;
+      border-color: rgba(56, 176, 123, 0.38);
+    }
+    .btn.success:hover:not(:disabled) { background: rgba(56, 176, 123, 0.26); }
+
+    .btn.info {
+      background: var(--info-soft);
+      color: #93c4ff;
+      border-color: rgba(77, 148, 230, 0.38);
+    }
+    .btn.info:hover:not(:disabled) { background: rgba(77, 148, 230, 0.26); }
+
+    .btn.copper {
+      background: var(--copper-soft);
+      color: #f3b27d;
+      border-color: rgba(216, 133, 71, 0.38);
+    }
+
+    /* Tags & Pills */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+    .tag.wolf { background: var(--wolf-soft); color: #ff9c9c; }
+    .tag.god { background: var(--info-soft); color: #93c4ff; }
+    .tag.vil { background: var(--good-soft); color: #7ee3b5; }
+    .tag.lover { background: var(--lover-soft); color: #f6a7bb; }
+    .tag.gold { background: var(--gold-soft); color: var(--gold); }
+    .tag.copper { background: var(--copper-soft); color: #f3b27d; }
+
+    /* Presets & Rules */
+    .win-box-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .win-rule-box {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-raised);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .win-rule-box.good { background: linear-gradient(180deg, rgba(56, 176, 123, 0.13), var(--bg-raised)); }
+    .win-rule-box.wolf { background: linear-gradient(180deg, rgba(223, 85, 85, 0.13), var(--bg-raised)); }
+    .win-rule-box.special { background: linear-gradient(180deg, rgba(224, 118, 143, 0.13), var(--bg-raised)); }
+
+    .win-rule-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+      gap: 10px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-interactive);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .preset-btn.selected {
+      background: rgba(224, 168, 66, 0.12);
+      border-color: rgba(224, 168, 66, 0.65);
+    }
+
+    .preset-name { font-weight: 800; font-size: 0.95rem; color: var(--text-main); }
+    .preset-meta { font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+    .preset-roles { font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
+
+    /* Custom Board Editor */
+    .custom-board-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .custom-role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .custom-role-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper button {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-raised);
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .stepper button:hover { background: var(--bg-interactive); }
+    .stepper span { min-width: 18px; text-align: center; font-weight: 700; }
+
+    /* House Rules */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 10px;
+    }
+
+    .rule-toggle-item {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .rule-toggle-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: block;
+      margin-bottom: 3px;
+      color: var(--text-main);
+    }
+
+    .rule-toggle-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .rule-select,
+    .inline-select,
+    .role-select {
+      background: var(--bg-base);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    select option {
+      background: #141922;
+      color: #f2efe9;
+    }
+
+    .rule-select,
+    .role-select { width: 100%; }
+
+    /* Custom Portal Dropdown (fixes Chrome/Linux hold-to-select & clipping bugs) */
+    .cselect-native-hidden {
+      display: none !important;
+    }
+
+    .cselect-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-base);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      line-height: 1.35;
+      cursor: pointer;
+      max-width: 100%;
+      min-width: 0;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .cselect-trigger:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: #121721;
+    }
+
+    .cselect-trigger[aria-expanded="true"] {
+      border-color: rgba(224, 168, 66, 0.72);
+      background: #121721;
+    }
+
+    .cselect-trigger:focus-visible {
+      outline: 2px solid rgba(224, 168, 66, 0.65);
+      outline-offset: 1px;
+    }
+
+    .cselect-trigger:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .cselect-trigger.cselect-rule,
+    .cselect-trigger.cselect-role {
+      width: 100%;
+    }
+
+    .cselect-trigger.cselect-quick {
+      background: var(--bg-surface);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.78rem;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .cselect-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cselect-chevron {
+      flex-shrink: 0;
+      width: 13px;
+      height: 13px;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+
+    .cselect-trigger[aria-expanded="true"] .cselect-chevron {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+
+    .cselect-portal {
+      position: fixed;
+      z-index: 9999;
+      display: none;
+      background: #161c27;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      padding: 5px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    .cselect-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.87rem;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.38;
+      white-space: normal;
+      word-break: break-word;
+      transition: background 0.1s ease;
+    }
+
+    .cselect-option:hover:not(:disabled),
+    .cselect-option.focused:not(:disabled) {
+      background: var(--bg-interactive);
+    }
+
+    .cselect-option.selected {
+      background: var(--gold-soft);
+      color: #f6ca73;
+      font-weight: 700;
+    }
+
+    .cselect-option:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .cselect-check {
+      flex-shrink: 0;
+      font-size: 0.82rem;
+      color: var(--gold);
+    }
+
+    .special-notes-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    /* Sticky Live HUD (Script Tab) */
+    .hud-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(19, 24, 34, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    .hud-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .phase-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+    .phase-pill.night { background: var(--info-soft); color: #93c4ff; }
+    .phase-pill.day { background: var(--gold-soft); color: var(--gold); }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Timer Drawer */
+    .timer-drawer {
+      display: none;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .timer-drawer.open { display: block; }
+
+    .timer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--gold);
+      min-width: 82px;
+    }
+
+    .timer-display.urgent { color: var(--wolf); }
+
+    .timer-progress {
+      height: 5px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .timer-progress-bar {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.25s linear, background 0.25s ease;
+    }
+
+    /* Quick Roster & Balance Bar */
+    .quick-roster-bar {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .quick-roster-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .balance-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .quick-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 0.82rem;
+    }
+
+    .quick-chip.dead {
+      opacity: 0.5;
+    }
+
+    .quick-chip.dead .quick-chip-seat {
+      text-decoration: line-through;
+      color: var(--wolf);
+    }
+
+    .quick-chip-seat {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 3px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .quick-chip-select {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 3px 5px;
+      font-size: 0.78rem;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .quick-chip-icon {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .step-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
+      background: var(--gold);
+    }
+
+    .step-card.wolf-step::before { background: var(--wolf); }
+    .step-card.good-step::before { background: var(--good); }
+    .step-card.lover-step::before { background: var(--lover); }
+    .step-card.copper-step::before { background: var(--copper); }
+    .step-card.dead-role-step { opacity: 0.82; }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-order {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .step-role {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .script-line {
+      background: var(--bg-script);
+      border: 1px solid rgba(224, 168, 66, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: var(--script-font-size);
+      line-height: 1.65;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .script-line.script-close {
+      margin-top: 12px;
+      margin-bottom: 0;
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(13, 16, 21, 0.72);
+    }
+
+    .script-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .script-line strong {
+      color: #f6ca73;
+      font-weight: 800;
+    }
+
+    .target-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .target-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      min-width: 102px;
+      padding-top: 8px;
+    }
+
+    .num-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .num-btn {
+      min-width: 44px;
+      min-height: 42px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.13s ease, border-color 0.13s ease, transform 0.1s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      gap: 2px;
+    }
+
+    .num-btn .seat-num {
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .num-btn .seat-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .num-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-interactive);
+    }
+
+    .num-btn:active:not(:disabled) { transform: scale(0.97); }
+
+    .num-btn.active-kill {
+      background: var(--wolf);
+      border-color: var(--wolf);
+      color: #fff;
+    }
+    .num-btn.active-kill .seat-sub { color: rgba(255, 255, 255, 0.85); }
+
+    .num-btn.active-save {
+      background: var(--good);
+      border-color: var(--good);
+      color: #0b1912;
+    }
+    .num-btn.active-save .seat-sub { color: rgba(11, 25, 18, 0.78); }
+
+    .num-btn.active-check {
+      background: var(--info);
+      border-color: var(--info);
+      color: #fff;
+    }
+    .num-btn.active-check .seat-sub { color: rgba(255, 255, 255, 0.88); }
+
+    .num-btn.active-lover {
+      background: var(--lover);
+      border-color: var(--lover);
+      color: #1f0d12;
+    }
+    .num-btn.active-lover .seat-sub { color: rgba(31, 13, 18, 0.78); }
+
+    .num-btn.active-copper {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #1c1008;
+    }
+    .num-btn.active-copper .seat-sub { color: rgba(28, 16, 8, 0.78); }
+
+    .num-btn.active-role {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #14120e;
+    }
+    .num-btn.active-role .seat-sub { color: rgba(20, 18, 14, 0.75); }
+
+    .num-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+    .num-btn:disabled .seat-num { text-decoration: line-through; }
+
+    .hint-line {
+      font-size: 0.84rem;
+      margin-top: 8px;
+      color: var(--text-secondary);
+    }
+    .hint-line.good { color: #7ee3b5; }
+    .hint-line.warn { color: #ff9c9c; font-weight: 600; }
+    .hint-line.gold { color: var(--gold); font-weight: 600; }
+
+    /* Resolution & Day Phase Boxes */
+    .summary-box {
+      background: #10151e;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .summary-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cue-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 5px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .day-section {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .day-card {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .day-card-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .day-action-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .day-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sheriff-transfer-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(224, 168, 66, 0.14), rgba(223, 85, 85, 0.10));
+      border: 1px solid rgba(224, 168, 66, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheriff-transfer-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--gold);
+    }
+
+    .night-confirm-bar {
+      background: #10151e;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .day-events-log {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 4px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Overview & History */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 10px;
+    }
+
+    .player-card {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-card.dead {
+      opacity: 0.6;
+      background: #121620;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seat-badge {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+    }
+    .status-pill.alive { background: var(--good-soft); color: #7ee3b5; }
+    .status-pill.dead { background: var(--wolf-soft); color: #ff9c9c; }
+
+    .player-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .history-night-card {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .history-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 8px;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .log-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .replay-box {
+      width: 100%;
+      min-height: 240px;
+      background: var(--bg-base);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #1f2735;
+      color: var(--text-main);
+      border: 1px solid rgba(224, 168, 66, 0.55);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 10px 10px 44px; }
+      header.app-header { padding: 14px; }
+      .card { padding: 14px; }
+      .target-label { min-width: 100%; padding-top: 0; }
+      .hud-bar { top: 4px; padding: 9px 10px; }
+      .quick-chips { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <h1>🐺 狼人殺上帝講稿與全能記錄器</h1>
+        <p>支援 10 人 / 12 人局｜夜間講稿、白天流程、特殊角色防呆、撤銷回溯、發言計時與戰局復盤</p>
+      </div>
+      <div class="header-controls">
+        <button id="fontToggleBtn" type="button" class="btn sm" onclick="toggleFontSize()">Aa 標準字體</button>
+        <div class="top-tabs" role="tablist" aria-label="遊戲人數切換">
+          <button type="button" class="top-tab active" data-mode="10" onclick="switchPlayerMode(10)">10 人局</button>
+          <button type="button" class="top-tab" data-mode="12" onclick="switchPlayerMode(12)">12 人局</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="winBanner" class="win-banner" role="status" aria-live="polite">
+      <div>
+        <div id="winBannerTitle" class="win-banner-title"></div>
+        <div id="winBannerSub" class="win-banner-sub"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="switchSubTab('overview')">查看復盤紀錄</button>
+        <button type="button" class="btn primary" onclick="startNextGame()">開始下一局</button>
+      </div>
+    </div>
+
+    <nav class="sub-tabs" role="tablist" aria-label="功能分頁">
+      <button type="button" class="sub-tab active" data-subtab="presets" onclick="switchSubTab('presets')">1. 板子與房規</button>
+      <button type="button" class="sub-tab" data-subtab="script" onclick="switchSubTab('script')">2. 上帝講稿與流程</button>
+      <button type="button" class="sub-tab" data-subtab="overview" onclick="switchSubTab('overview')">3. 戰局總覽與復盤</button>
+    </nav>
+
+    <!-- SUBTAB 1: PRESETS & RULES -->
+    <section id="subtab-presets" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏆 本局勝利條件（屠邊規則）</h2>
+          <span id="currentPresetBadge" class="tag gold"></span>
+        </div>
+        <div class="win-box-grid">
+          <div class="win-rule-box good">
+            <div class="win-rule-title">🛡️ 好人陣營獲勝</div>
+            <div>場上所有<strong>狼人陣營</strong>（含狼人、狼王、白狼王、狼美人、惡靈騎士、石像鬼、機械狼、血月使徒）全部出局即獲勝。</div>
+          </div>
+          <div class="win-rule-box wolf">
+            <div class="win-rule-title">🐺 狼人陣營獲勝（屠邊）</div>
+            <div>採取<strong>屠邊</strong>判定：場上<strong>所有平民出局</strong>，或<strong>所有神職出局</strong>即由狼人獲勝（開局未登記完前不會誤判）。</div>
+          </div>
+          <div class="win-rule-box special">
+            <div class="win-rule-title">💘 特殊 / 第三方補充</div>
+            <div id="specialWinText"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🃏 選擇板子配置（<span id="presetModeTitle">10 人局</span>）</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn sm" onclick="toggleCustomBoard()">🛠️ 自訂板子</button>
+            <button type="button" class="btn sm" onclick="applyPresetToRoster()">測試用：依序預填身分</button>
+            <button type="button" class="btn sm primary" onclick="switchSubTab('script')">開始帶局 →</button>
+          </div>
+        </div>
+        <div id="presetGrid" class="preset-grid"></div>
+        <div id="customBoardWrap" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⚙️ 房規開關與防呆設定</h2>
+          <button type="button" class="btn sm" onclick="resetHouseRules()">恢復預設房規</button>
+        </div>
+        <div class="rules-grid">
+          <div class="rule-toggle-item">
+            <label for="ruleWitchSelfSave">
+              <span class="rule-toggle-title">🧪 女巫自救規則</span>
+              <span class="rule-toggle-desc">控制女巫中刀時能否使用解藥自救</span>
+            </label>
+            <select id="ruleWitchSelfSave" class="rule-select" onchange="updateHouseRule('witchSelfSave', this.value)">
+              <option value="first_night_only">僅限第 1 夜可自救（常見標準）</option>
+              <option value="allowed_any_night">全程可自救（解藥未用皆可）</option>
+              <option value="forbidden">全程禁止自救</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleGuardConsec">
+              <span class="rule-toggle-title">🛡️ 守衛連守規則</span>
+              <span class="rule-toggle-desc">限制守衛是否可連續兩晚守護同一人</span>
+            </label>
+            <select id="ruleGuardConsec" class="rule-select" onchange="updateHouseRule('guardNoConsec', this.value)">
+              <option value="forbidden">禁止連續兩晚守同一人（標準）</option>
+              <option value="allowed">允許連續兩晚守同一人</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleDoubleProtect">
+              <span class="rule-toggle-title">💉 同守同救規則</span>
+              <span class="rule-toggle-desc">守衛與女巫同時救中狼刀目標之判定</span>
+            </label>
+            <select id="ruleDoubleProtect" class="rule-select" onchange="updateHouseRule('doubleProtectKill', this.value)">
+              <option value="milk_die">同守同救「奶穿」該玩家死亡（標準）</option>
+              <option value="safe">同守同救平安無事（不奶穿）</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleHunterPoison">
+              <span class="rule-toggle-title">🔫 獵人／狼王中女巫毒藥</span>
+              <span class="rule-toggle-desc">女巫毒殺獵人或狼王時是否封鎖開槍技能</span>
+            </label>
+            <select id="ruleHunterPoison" class="rule-select" onchange="updateHouseRule('hunterCanShootPoison', this.value)">
+              <option value="cannot">中女巫毒藥不可開槍（標準）</option>
+              <option value="can">中女巫毒藥仍可開槍</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleDreamerMode">
+              <span class="rule-toggle-title">💤 攝夢人規則模式</span>
+              <span class="rule-toggle-desc">切換標準免疫夢死規則或攝中狼人出局規則</span>
+            </label>
+            <select id="ruleDreamerMode" class="rule-select" onchange="updateHouseRule('dreamerRule', this.value)">
+              <option value="standard_immune_consec_die">標準：被攝者免疫夜傷、連兩晚攝同一人夢死</option>
+              <option value="custom_no_consec_kill_wolf">自訂：禁連攝同一人、攝中狼陣營該狼出局</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleMagicianMode">
+              <span class="rule-toggle-title">🪄 魔術師交換次數</span>
+              <span class="rule-toggle-desc">控制魔術師交換號碼的使用頻率</span>
+            </label>
+            <select id="ruleMagicianMode" class="rule-select" onchange="updateHouseRule('magicianRule', this.value)">
+              <option value="once_per_game">全局限發動一次交換</option>
+              <option value="every_night_unique">每晚可交換（每人每局限被換一次）</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleFirstNightLW">
+              <span class="rule-toggle-title">🗣️ 首夜倒牌遺言規則</span>
+              <span class="rule-toggle-desc">影響第 1 天天亮口播之遺言提醒</span>
+            </label>
+            <select id="ruleFirstNightLW" class="rule-select" onchange="updateHouseRule('firstNightLastWords', this.value)">
+              <option value="yes">首夜倒牌有遺言（第 2 夜起無遺言）</option>
+              <option value="no">首夜倒牌無遺言（僅白天放逐有遺言）</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <h3 style="margin: 0 0 8px; font-size: 0.95rem; color: var(--gold);">📌 內建特殊防呆與實戰設計</h3>
+          <ul class="special-notes-list">
+            <li><strong>盲開局不誤判 + 一鍵補平民</strong>：開局全部為「未登記」，在「上帝講稿」依睜眼順序點選狼人與神職後，按下「一鍵補為平民」即可完成全員登記並鎖定精準屠邊判定。</li>
+            <li><strong>防抿聲口播機制</strong>：即使某神職已經出局或女巫解藥已用完，夜間講稿仍會保留該步驟並標註「請照常口播停頓 / 不比刀口」，避免玩家從時間差聽出身分。</li>
+            <li><strong>魔術師即時號碼映射</strong>：設定當晚交換 A ↔ B 後，狼刀、守衛、女巫解藥/毒藥、預言家查驗與獵魔人狩獵會自動換算實際生效目標。</li>
+            <li><strong>連鎖死亡引擎</strong>：自動遞迴結算「攝夢人帶走被攝者」「狼美人帶走魅惑對象」「丘比特情侶殉情」等任意多層連鎖死亡（夜晚與白天皆適用）。</li>
+            <li><strong>完整白天流程 + 狀態撤銷</strong>：天亮結算與白天投票分離，支援警長競選/移交/撕毀、獵人/狼王開槍、狼人/白狼王自爆、騎士決鬥、白痴翻牌免死，誤操作可隨時「撤銷上一步」。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBTAB 2: NIGHT & DAY SCRIPT -->
+    <section id="subtab-script" class="panel">
+      <!-- Sticky HUD -->
+      <div class="hud-bar">
+        <div id="hudStatus" class="hud-status"></div>
+        <div class="hud-actions">
+          <button type="button" class="btn sm" onclick="toggleTimerDrawer()">⏱️ 計時器</button>
+          <button type="button" id="undoBtn" class="btn sm" onclick="undoLastAction()">↩️ 撤銷</button>
+          <button type="button" class="btn sm" onclick="changeNight(-1)">← 上一夜</button>
+          <button type="button" class="btn sm" onclick="changeNight(1)">下一夜 →</button>
+        </div>
+      </div>
+
+      <!-- Speech Timer Drawer -->
+      <div id="timerDrawer" class="timer-drawer">
+        <div class="timer-row">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span id="timerDisplay" class="timer-display">01:30</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn sm" onclick="setTimerPreset(60)">60秒</button>
+              <button type="button" class="btn sm" onclick="setTimerPreset(90)">90秒</button>
+              <button type="button" class="btn sm" onclick="setTimerPreset(120)">120秒</button>
+              <button type="button" class="btn sm" onclick="adjustTimer(30)">+30秒</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="timerStartBtn" class="btn sm primary" onclick="toggleTimerRun()">▶ 開始</button>
+            <button type="button" class="btn sm" onclick="resetTimer()">重置</button>
+            <button type="button" id="timerSoundBtn" class="btn sm" onclick="toggleTimerSound()">🔔 提示音：開</button>
+          </div>
+        </div>
+        <div class="timer-progress">
+          <div id="timerProgressBar" class="timer-progress-bar" style="width:100%;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="quick-roster-bar">
+          <div class="quick-roster-header">
+            <span style="font-weight:800; font-size:0.9rem;">
+              👥 1~<span id="quickRosterCount">10</span> 號快覽（點座號切生死、選職業、點 ♡ 標情侶）
+            </span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="fillVillagersBtn" class="btn sm success" onclick="fillRemainingVillagers()">✨ 未登記補為平民</button>
+              <button type="button" class="btn sm" onclick="toggleQuickRosterBody()">收合 / 展開</button>
+              <button type="button" class="btn sm danger" onclick="clearAllAssignments()">清空身分</button>
+            </div>
+          </div>
+          <div id="balanceStrip" class="balance-strip"></div>
+          <div id="quickRosterChips" class="quick-chips"></div>
+        </div>
+
+        <div id="phaseContentContainer"></div>
+      </div>
+    </section>
+
+    <!-- SUBTAB 3: OVERVIEW & REPLAY -->
+    <section id="subtab-overview" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 場上存活與身分總覽</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn sm info" onclick="copyReplayText()">📋 複製復盤文字</button>
+            <button type="button" class="btn sm danger" onclick="startNextGame()">🔄 開啟下一局</button>
+          </div>
+        </div>
+        <div id="overviewStats" style="margin-bottom:12px; font-size:0.9rem; color:var(--text-secondary);"></div>
+        <div id="overviewRosterList" class="roster-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗒️ 逐日行動與結算紀錄</h2>
+        </div>
+        <div id="historyContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📤 戰局復盤文字（可直接複製貼至群組）</h2>
+          <button type="button" class="btn sm primary" onclick="copyReplayText()">📋 一鍵複製</button>
+        </div>
+        <textarea id="replayTextarea" class="replay-box" readonly></textarea>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="alert"></div>
+
+  <script>
+    /* ============================================================
+       1. ROLE & PRESET DEFINITIONS
+       ============================================================ */
+    const ROLES = [
+      { id: "", name: "未登記", short: "·", camp: "none" },
+      { id: "villager", name: "平民", short: "民", camp: "vil" },
+      { id: "seer", name: "預言家", short: "預", camp: "god" },
+      { id: "witch", name: "女巫", short: "巫", camp: "god" },
+      { id: "hunter", name: "獵人", short: "獵", camp: "god" },
+      { id: "guard", name: "守衛", short: "守", camp: "god" },
+      { id: "idiot", name: "白痴", short: "白", camp: "god" },
+      { id: "knight", name: "騎士", short: "騎", camp: "god" },
+      { id: "dreamer", name: "攝夢人", short: "攝", camp: "god" },
+      { id: "magician", name: "魔術師", short: "魔", camp: "god" },
+      { id: "demon_hunter", name: "獵魔人", short: "魔獵", camp: "god" },
+      { id: "cupid", name: "丘比特", short: "丘", camp: "god" },
+      { id: "wolf", name: "狼人", short: "狼", camp: "wolf" },
+      { id: "wolf_king", name: "狼王", short: "狼王", camp: "wolf" },
+      { id: "white_wolf_king", name: "白狼王", short: "白狼", camp: "wolf" },
+      { id: "wolf_beauty", name: "狼美人", short: "狼美", camp: "wolf" },
+      { id: "nightmare_knight", name: "惡靈騎士", short: "惡騎", camp: "wolf" },
+      { id: "gargoyle", name: "石像鬼", short: "石像", camp: "wolf" },
+      { id: "mech_wolf", name: "機械狼", short: "機狼", camp: "wolf" },
+      { id: "blood_moon", name: "血月使徒", short: "血月", camp: "wolf" }
+    ];
+
+    const ROLE_MAP = Object.fromEntries(ROLES.map(r => [r.id, r]));
+    const WOLF_ROLE_IDS = ROLES.filter(r => r.camp === "wolf").map(r => r.id);
+
+    const PRESETS = {
+      10: [
+        {
+          id: "10_classic_guard",
+          name: "預女獵守（經典 10 人）",
+          meta: "3狼 4神 3民｜屠邊",
+          roles: ["wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager"]
+        },
+        {
+          id: "10_classic_idiot",
+          name: "預女獵白（經典 10 人）",
+          meta: "3狼 4神 3民｜屠邊",
+          roles: ["wolf","wolf","wolf","seer","witch","hunter","idiot","villager","villager","villager"]
+        },
+        {
+          id: "10_wolf_king",
+          name: "狼王預女獵",
+          meta: "3狼(含狼王) 3神 4民｜屠邊",
+          roles: ["wolf_king","wolf","wolf","seer","witch","hunter","villager","villager","villager","villager"]
+        },
+        {
+          id: "10_white_wolf",
+          name: "白狼王守衛局",
+          meta: "3狼(含白狼王) 3神 4民｜屠邊",
+          roles: ["white_wolf_king","wolf","wolf","seer","witch","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "10_wolf_beauty",
+          name: "狼美人騎士局",
+          meta: "3狼(含狼美人) 3神 4民｜屠邊",
+          roles: ["wolf_beauty","wolf","wolf","seer","witch","knight","villager","villager","villager","villager"]
+        },
+        {
+          id: "10_dreamer",
+          name: "攝夢人女巫獵人局",
+          meta: "3狼 3神 4民｜屠邊",
+          roles: ["wolf","wolf","wolf","dreamer","witch","hunter","villager","villager","villager","villager"]
+        },
+        {
+          id: "10_magician",
+          name: "魔術師預女獵",
+          meta: "3狼 4神 3民｜屠邊",
+          roles: ["wolf","wolf","wolf","seer","witch","hunter","magician","villager","villager","villager"]
+        },
+        {
+          id: "10_nightmare",
+          name: "惡靈騎士預女獵",
+          meta: "3狼(含惡靈騎士) 3神 4民｜屠邊",
+          roles: ["nightmare_knight","wolf","wolf","seer","witch","hunter","villager","villager","villager","villager"]
+        },
+        {
+          id: "10_cupid",
+          name: "丘比特預女獵",
+          meta: "3狼 4神 3民｜人狼戀特殊",
+          roles: ["wolf","wolf","wolf","seer","witch","hunter","cupid","villager","villager","villager"]
+        }
+      ],
+      12: [
+        {
+          id: "12_classic_idiot",
+          name: "預女獵白（經典 12 人）",
+          meta: "4狼 4神 4民｜屠邊",
+          roles: ["wolf","wolf","wolf","wolf","seer","witch","hunter","idiot","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_classic_4god",
+          name: "預女獵守（標準 12 人）",
+          meta: "4狼 4神 4民｜屠邊",
+          roles: ["wolf","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_wolf_king_4god",
+          name: "狼王預女獵守",
+          meta: "4狼(含狼王) 4神 4民｜屠邊",
+          roles: ["wolf_king","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_white_wolf_4god",
+          name: "白狼王預女獵守",
+          meta: "4狼(含白狼王) 4神 4民｜屠邊",
+          roles: ["white_wolf_king","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_wolf_beauty_4god",
+          name: "狼美人預女獵守",
+          meta: "4狼(含狼美人) 4神 4民｜屠邊",
+          roles: ["wolf_beauty","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_wolf_beauty_knight",
+          name: "狼美人騎士預女守",
+          meta: "4狼(含狼美人) 4神 4民｜屠邊",
+          roles: ["wolf_beauty","wolf","wolf","wolf","seer","witch","knight","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_nightmare",
+          name: "惡靈騎士預女獵守",
+          meta: "4狼(含惡靈騎士) 4神 4民｜屠邊",
+          roles: ["nightmare_knight","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_gargoyle",
+          name: "石像鬼預女獵守",
+          meta: "4狼(含石像鬼) 4神 4民｜屠邊",
+          roles: ["gargoyle","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_mech_wolf",
+          name: "機械狼預女獵守",
+          meta: "4狼(含機械狼) 4神 4民｜屠邊",
+          roles: ["mech_wolf","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_blood_moon",
+          name: "血月使徒預女獵守",
+          meta: "4狼(含血月使徒) 4神 4民｜屠邊",
+          roles: ["blood_moon","wolf","wolf","wolf","seer","witch","hunter","guard","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_demon_hunter",
+          name: "獵魔人狼王預女",
+          meta: "4狼(含狼王) 3神 5民｜屠邊",
+          roles: ["wolf_king","wolf","wolf","wolf","seer","witch","demon_hunter","villager","villager","villager","villager","villager"]
+        },
+        {
+          id: "12_dreamer_guard",
+          name: "攝夢人守衛女巫獵人",
+          meta: "4狼 4神 4民｜屠邊",
+          roles: ["wolf","wolf","wolf","wolf","dreamer","witch","hunter","guard","villager","villager","villager","villager"]
+        }
+      ]
+    };
+
+    const DEFAULT_HOUSE_RULES = {
+      witchSelfSave: "first_night_only",
+      guardNoConsec: "forbidden",
+      doubleProtectKill: "milk_die",
+      hunterCanShootPoison: "cannot",
+      dreamerRule: "standard_immune_consec_die",
+      magicianRule: "once_per_game",
+      firstNightLastWords: "yes"
+    };
+
+    /* ============================================================
+       2. STATE MANAGEMENT & PERSISTENCE
+       ============================================================ */
+    const STORAGE_KEY = "werewolf_moderator_state_v8";
+    const MAX_UNDO = 15;
+
+    function createInitialModeState(count) {
+      const defaultPreset = PRESETS[count][0];
+      return {
+        playerCount: count,
+        presetId: defaultPreset.id,
+        customRoles: null, // array of role ids when presetId === "custom"
+        currentNight: 1,
+        phase: "night", // "night" | "day"
+        sheriffSeat: null,
+        sheriffDestroyed: false,
+        quickRosterExpanded: true,
+        selectedSpecialWolfSeat: 1,
+        players: Array.from({ length: count }, (_, idx) => ({
+          seat: idx + 1,
+          role: "",
+          alive: true,
+          deathReason: "",
+          lovers: false,
+          idiotRevealed: false
+        })),
+        houseRules: { ...DEFAULT_HOUSE_RULES },
+        witchAntidoteUsed: false,
+        witchPoisonUsed: false,
+        knightUsed: false,
+        nightmareReflectUsed: false,
+        magicianSwappedOnce: false,
+        magicianSwappedSeats: [], // seats swapped in previous nights (for every_night_unique)
+        bloodMoonSealNight: null, // night number when god skills are sealed
+        mechWolfLearnedSeat: null,
+        nights: {},
+        undoStack: []
+      };
+    }
+
+    function getEmptyNightRecord(nightNum) {
+      return {
+        night: nightNum,
+        magicianSwap: [null, null],
+        mechLearn: null,
+        dreamerTarget: null,
+        guardProtect: null,
+        wolfKill: null,
+        beautyCharm: null,
+        gargoyleCheck: null,
+        witchSave: false,
+        witchPoison: null,
+        seerCheck: null,
+        demonHunt: null,
+        nightmareReflect: null,
+        applied: false,
+        resolvedDeaths: [],
+        nightNotes: [],
+        logs: [],
+        dayEvents: [],
+        banishedSeat: null,
+        day1SheriffDone: false,
+        dayCompleted: false
+      };
+    }
+
+    let appState = {
+      activeMode: 10,
+      activeSubTab: "presets",
+      largeText: false,
+      customBoardOpen: false,
+      modes: {
+        10: createInitialModeState(10),
+        12: createInitialModeState(12)
+      }
+    };
+
+    function hydrateMode(count, raw) {
+      const base = createInitialModeState(count);
+      if (!raw || typeof raw !== "object") return base;
+      const merged = {
+        ...base,
+        ...raw,
+        playerCount: count,
+        houseRules: { ...DEFAULT_HOUSE_RULES, ...(raw.houseRules || {}) },
+        undoStack: Array.isArray(raw.undoStack) ? raw.undoStack.slice(-MAX_UNDO) : []
+      };
+      if (!Array.isArray(merged.players) || merged.players.length !== count) {
+        merged.players = base.players;
+      } else {
+        merged.players = merged.players.map((p, idx) => ({
+          seat: idx + 1,
+          role: typeof p.role === "string" ? p.role : "",
+          alive: p.alive !== false,
+          deathReason: p.deathReason || "",
+          lovers: Boolean(p.lovers),
+          idiotRevealed: Boolean(p.idiotRevealed)
+        }));
+      }
+      if (!merged.nights || typeof merged.nights !== "object") {
+        merged.nights = {};
+      } else {
+        Object.keys(merged.nights).forEach(k => {
+          const num = Number(k);
+          merged.nights[num] = { ...getEmptyNightRecord(num), ...merged.nights[k] };
+        });
+      }
+      return merged;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.modes) return;
+        appState = {
+          activeMode: parsed.activeMode === 12 ? 12 : 10,
+          activeSubTab: ["presets", "script", "overview"].includes(parsed.activeSubTab) ? parsed.activeSubTab : "presets",
+          largeText: Boolean(parsed.largeText),
+          customBoardOpen: false,
+          modes: {
+            10: hydrateMode(10, parsed.modes[10]),
+            12: hydrateMode(12, parsed.modes[12])
+          }
+        };
+      } catch (e) {
+        console.warn("Failed to restore saved state:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota issues safely
+      }
+    }
+
+    function getMode() {
+      return appState.modes[appState.activeMode];
+    }
+
+    function getNightRec(nightNum, mode = getMode()) {
+      if (!mode.nights[nightNum]) {
+        mode.nights[nightNum] = getEmptyNightRecord(nightNum);
+      }
+      return mode.nights[nightNum];
+    }
+
+    function getActiveBoard(m = getMode()) {
+      if (m.presetId === "custom" && Array.isArray(m.customRoles) && m.customRoles.length === m.playerCount) {
+        const counts = countCampRoles(m.customRoles);
+        return {
+          id: "custom",
+          name: "自訂板子",
+          meta: `${counts.wolf}狼 ${counts.god}神 ${counts.vil}民｜屠邊`,
+          roles: m.customRoles
+        };
+      }
+      return PRESETS[m.playerCount].find(p => p.id === m.presetId) || PRESETS[m.playerCount][0];
+    }
+
+    function countCampRoles(roleIds) {
+      let wolf = 0, god = 0, vil = 0;
+      roleIds.forEach(id => {
+        const camp = ROLE_MAP[id]?.camp;
+        if (camp === "wolf") wolf++;
+        else if (camp === "god") god++;
+        else if (camp === "vil") vil++;
+      });
+      return { wolf, god, vil };
+    }
+
+    function pushUndoSnapshot(m, label) {
+      const { undoStack, ...rest } = m;
+      const snap = JSON.parse(JSON.stringify(rest));
+      m.undoStack = [...(undoStack || []).slice(-(MAX_UNDO - 1)), { label, state: snap }];
+    }
+
+    function undoLastAction() {
+      const m = getMode();
+      if (!m.undoStack || m.undoStack.length === 0) {
+        showToast("目前沒有可撤銷的步驟");
+        return;
+      }
+      const prevStack = m.undoStack.slice(0, -1);
+      const last = m.undoStack[m.undoStack.length - 1];
+      appState.modes[m.playerCount] = {
+        ...hydrateMode(m.playerCount, last.state),
+        undoStack: prevStack
+      };
+      saveState();
+      renderAll();
+      showToast(`已撤銷：${last.label}`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    /* ============================================================
+       3. CORE GAME ENGINE (PURE LOGIC & CHAIN RESOLUTION)
+       ============================================================ */
+    function isWolfCamp(roleId) {
+      return ROLE_MAP[roleId]?.camp === "wolf";
+    }
+
+    function getMagicianMappedSeat(rec, seat) {
+      if (!seat || !rec || !Array.isArray(rec.magicianSwap)) return seat;
+      const [a, b] = rec.magicianSwap;
+      if (!a || !b || a === b) return seat;
+      if (seat === a) return b;
+      if (seat === b) return a;
+      return seat;
+    }
+
+    function isRoleAlive(m, roleId) {
+      const found = m.players.filter(p => p.role === roleId);
+      if (found.length === 0) return true; // unregistered yet, treat as active
+      return found.some(p => p.alive);
+    }
+
+    function getCheckResult(m, rec, rawSeat) {
+      if (!rawSeat) return null;
+      const actualSeat = getMagicianMappedSeat(rec, rawSeat);
+      const swapped = actualSeat !== rawSeat;
+      const p = m.players.find(item => item.seat === actualSeat);
+
+      // By Seer's turn all wolves have acted; anyone outside wolf camp (including untagged villagers/goods) is Good
+      if (!p || !p.role) {
+        const maxWolves = getBoardMaxWolves(m);
+        const regWolves = m.players.filter(pl => isWolfCamp(pl.role)).length;
+        const missingWolves = maxWolves - regWolves;
+        return {
+          actualSeat,
+          swapped,
+          label: "好人（非狼陣營）",
+          gesture: "👍 好人手勢",
+          isWolf: false,
+          warning: missingWolves > 0
+            ? `提醒：目前狼隊尚有 ${missingWolves} 隻未登記，請確認 ${actualSeat} 號非漏記狼人。`
+            : null
+        };
+      }
+
+      if (p.role === "blood_moon") {
+        if (m.currentNight >= 2) {
+          return {
+            actualSeat,
+            swapped,
+            label: "好人（血月使徒次夜查驗為好人，請確認板規）",
+            gesture: "👍 好人手勢",
+            isWolf: false,
+            warning: null
+          };
+        }
+        return {
+          actualSeat,
+          swapped,
+          label: "狼人（血月使徒首夜查驗為狼人）",
+          gesture: "👎 狼人手勢",
+          isWolf: true,
+          warning: null
+        };
+      }
+
+      if (p.role === "mech_wolf") {
+        return {
+          actualSeat,
+          swapped,
+          label: "好人（機械狼查驗通常為好人，請依板規確認）",
+          gesture: "👍 好人手勢",
+          isWolf: false,
+          warning: null
+        };
+      }
+
+      if (p.role === "nightmare_knight") {
+        return {
+          actualSeat,
+          swapped,
+          label: "狼人（惡靈騎士）",
+          gesture: "👎 狼人手勢",
+          isWolf: true,
+          warning: m.nightmareReflectUsed
+            ? "惡靈騎士反傷已使用過"
+            : "⚠️ 觸發惡靈騎士反傷條件！若為今晚首個作用於惡靈騎士的神職技能，預言家會被反傷出局。"
+        };
+      }
+
+      const wolf = isWolfCamp(p.role);
+      return {
+        actualSeat,
+        swapped,
+        label: wolf ? `狼人（${ROLE_MAP[p.role].name}）` : `好人（${ROLE_MAP[p.role].name}）`,
+        gesture: wolf ? "👎 狼人手勢" : "👍 好人手勢",
+        isWolf: wolf,
+        warning: null
+      };
+    }
+
+    function canWitchSelfSave(m, nightNum) {
+      const rule = m.houseRules.witchSelfSave;
+      if (rule === "allowed_any_night") return true;
+      if (rule === "first_night_only") return nightNum === 1;
+      return false;
+    }
+
+    /**
+     * Computes night deaths and moderator notes, supporting:
+     * - Blood Moon god skill seal
+     * - Magician A <-> B swap remapping
+     * - Dreamer protection / consecutive dream death / custom kill-wolf mode
+     * - Guard protect & double-protect milk-die
+     * - Witch save (with self-save rule) & poison (immune on Demon Hunter & Nightmare Knight)
+     * - Demon Hunter hunt (Night 2+)
+     * - Nightmare Knight reflect
+     * - Arbitrary multi-hop chain deaths (Dreamer -> dreamed, Wolf Beauty -> charmed, Lovers -> partner)
+     */
+    function computeNightOutcome(m, rec) {
+      const deaths = new Map();
+      const notes = [];
+      const cues = [];
+      const godSealed = m.bloodMoonSealNight === rec.night;
+
+      const addDeath = (seat, reason) => {
+        if (!seat) return false;
+        const p = m.players.find(pl => pl.seat === seat);
+        if (!p || !p.alive) return false;
+        if (!deaths.has(seat)) {
+          deaths.set(seat, [reason]);
+          return true;
+        }
+        const existing = deaths.get(seat);
+        if (!existing.includes(reason)) {
+          existing.push(reason);
+        }
+        return false;
+      };
+
+      const [swapA, swapB] = rec.magicianSwap || [null, null];
+      const hasSwap = !godSealed && Boolean(swapA && swapB && swapA !== swapB);
+      if (godSealed) {
+        notes.push("🩸 血月使徒昨日被放逐，今晚所有神職技能被封印！");
+      }
+      if (hasSwap) {
+        notes.push(`🪄 魔術師交換 ${swapA} 號 ↔ ${swapB} 號（今晚行動目標自動互換）。`);
+      }
+
+      const mapSeat = (s) => (hasSwap ? getMagicianMappedSeat(rec, s) : s);
+
+      // Actual targets after Magician swap
+      const rawWolfTarget = rec.wolfKill;
+      const actualWolfTarget = mapSeat(rawWolfTarget);
+      if (hasSwap && rawWolfTarget && actualWolfTarget !== rawWolfTarget) {
+        notes.push(`狼刀原指 ${rawWolfTarget} 號 → 經交換實際命中 ${actualWolfTarget} 號。`);
+      }
+
+      const rawGuardTarget = godSealed ? null : rec.guardProtect;
+      const actualGuardTarget = mapSeat(rawGuardTarget);
+      if (hasSwap && rawGuardTarget && actualGuardTarget !== rawGuardTarget) {
+        notes.push(`守衛原守 ${rawGuardTarget} 號 → 經交換實際守護 ${actualGuardTarget} 號。`);
+      }
+
+      const rawDreamTarget = godSealed ? null : rec.dreamerTarget;
+      const actualDreamTarget = mapSeat(rawDreamTarget);
+      const prevNight = rec.night > 1 ? m.nights[rec.night - 1] : null;
+      const prevDreamTarget = prevNight ? prevNight.dreamerTarget : null;
+      const dreamerMode = m.houseRules.dreamerRule;
+      const dreamedImmune =
+        Boolean(actualDreamTarget) && dreamerMode === "standard_immune_consec_die";
+
+      // Witch antidote applies to the player who is dying from wolf kill (actualWolfTarget)
+      let witchSavedThisNight = false;
+      if (!godSealed && actualWolfTarget && rec.witchSave && !m.witchAntidoteUsed) {
+        const targetPlayer = m.players.find(p => p.seat === actualWolfTarget);
+        const isSelf = targetPlayer && targetPlayer.role === "witch";
+        if (!isSelf || canWitchSelfSave(m, rec.night)) {
+          witchSavedThisNight = true;
+        }
+      }
+
+      // 1) Resolve Wolf Kill vs Guard vs Witch Save vs Dreamer Immunity
+      if (actualWolfTarget) {
+        const guarded = actualGuardTarget === actualWolfTarget;
+        const immuneByDream = dreamedImmune && actualDreamTarget === actualWolfTarget;
+
+        if (immuneByDream) {
+          notes.push(`${actualWolfTarget} 號處於攝夢保護中，免疫今晚狼刀。`);
+        } else if (guarded && witchSavedThisNight) {
+          if (m.houseRules.doubleProtectKill === "milk_die") {
+            addDeath(actualWolfTarget, "同守同救「奶穿」出局");
+            notes.push(`${actualWolfTarget} 號同時被守衛守護與女巫解藥救起，觸發「同守同救奶穿」出局。`);
+          } else {
+            notes.push(`${actualWolfTarget} 號受守衛與女巫雙重保護，平安無事。`);
+          }
+        } else if (witchSavedThisNight) {
+          notes.push(`女巫使用解藥救起 ${actualWolfTarget} 號。`);
+        } else if (guarded) {
+          notes.push(`守衛成功守護 ${actualWolfTarget} 號，擋下狼刀。`);
+        } else {
+          addDeath(actualWolfTarget, "狼人襲擊出局");
+          notes.push(`狼人襲擊 ${actualWolfTarget} 號。`);
+        }
+      }
+
+      // 2) Resolve Witch Poison
+      const rawPoisonTarget = godSealed ? null : rec.witchPoison;
+      const actualPoisonTarget = mapSeat(rawPoisonTarget);
+      let poisonAutoReflectHint = null;
+      if (actualPoisonTarget && !m.witchPoisonUsed) {
+        if (hasSwap && actualPoisonTarget !== rawPoisonTarget) {
+          notes.push(`女巫毒藥原指 ${rawPoisonTarget} 號 → 經交換實際作用於 ${actualPoisonTarget} 號。`);
+        }
+        const p = m.players.find(pl => pl.seat === actualPoisonTarget);
+        if (dreamedImmune && actualDreamTarget === actualPoisonTarget) {
+          notes.push(`${actualPoisonTarget} 號受攝夢保護，免疫女巫毒藥。`);
+        } else if (p && p.role === "demon_hunter") {
+          notes.push(`獵魔人 ${actualPoisonTarget} 號免疫女巫毒藥（毒藥仍消耗）。`);
+        } else if (p && p.role === "nightmare_knight") {
+          notes.push(`惡靈騎士 ${actualPoisonTarget} 號免疫夜間毒藥（毒藥仍消耗）。`);
+          if (!m.nightmareReflectUsed) {
+            const witchPlayer = m.players.find(pl => pl.role === "witch" && pl.alive);
+            poisonAutoReflectHint = witchPlayer ? witchPlayer.seat : "女巫";
+          }
+        } else {
+          addDeath(actualPoisonTarget, "女巫毒藥出局");
+          notes.push(`女巫對 ${actualPoisonTarget} 號使用毒藥。`);
+        }
+      }
+
+      // 3) Resolve Dreamer special effects
+      if (actualDreamTarget) {
+        if (dreamerMode === "standard_immune_consec_die") {
+          if (prevDreamTarget && prevDreamTarget === rawDreamTarget) {
+            addDeath(actualDreamTarget, "連續兩晚被攝夢「夢死」");
+            notes.push(`${actualDreamTarget} 號連續兩晚被攝夢人攝夢，觸發「夢死」出局。`);
+          }
+        } else {
+          const dp = m.players.find(pl => pl.seat === actualDreamTarget);
+          if (dp && isWolfCamp(dp.role)) {
+            addDeath(actualDreamTarget, "攝夢人攝中狼人出局");
+            notes.push(`攝夢人攝中狼人陣營 ${actualDreamTarget} 號，該狼人出局。`);
+          }
+        }
+      }
+
+      // 4) Resolve Demon Hunter (Night 2+)
+      if (!godSealed && rec.night >= 2 && rec.demonHunt) {
+        const actualHunt = mapSeat(rec.demonHunt);
+        const target = m.players.find(pl => pl.seat === actualHunt);
+        const dhPlayer = m.players.find(pl => pl.role === "demon_hunter" && pl.alive);
+        if (target && target.role) {
+          if (target.role === "nightmare_knight") {
+            notes.push(`獵魔人狩獵惡靈騎士 ${actualHunt} 號：惡靈騎士免疫夜傷。`);
+          } else if (isWolfCamp(target.role)) {
+            if (dreamedImmune && actualDreamTarget === actualHunt) {
+              notes.push(`獵魔人狩獵 ${actualHunt} 號（狼），但對方受攝夢保護未出局。`);
+            } else {
+              addDeath(actualHunt, "獵魔人狩獵出局");
+              notes.push(`獵魔人成功狩獵狼人 ${actualHunt} 號。`);
+            }
+          } else if (dhPlayer) {
+            addDeath(dhPlayer.seat, "獵魔人狩獵好人自損出局");
+            notes.push(`獵魔人誤獵好人 ${actualHunt} 號，獵魔人 ${dhPlayer.seat} 號自損出局。`);
+          } else {
+            notes.push(`獵魔人狩獵好人 ${actualHunt} 號（尚未登記獵魔人座號，請登記以套用自損）。`);
+          }
+        }
+      }
+
+      // 5) Resolve Nightmare Knight Reflect
+      if (rec.nightmareReflect && !m.nightmareReflectUsed) {
+        addDeath(rec.nightmareReflect, "惡靈騎士反傷出局");
+        notes.push(`惡靈騎士反傷 ${rec.nightmareReflect} 號出局。`);
+      }
+
+      // 6) Iterative Chain Deaths (Dreamer -> dreamed, Wolf Beauty -> charmed, Lovers -> partner)
+      const dreamerPlayer = m.players.find(p => p.role === "dreamer" && p.alive);
+      const beautyPlayer = m.players.find(p => p.role === "wolf_beauty" && p.alive);
+      const loverSeats = m.players.filter(p => p.lovers && p.alive).map(p => p.seat);
+
+      let changed = true;
+      let guardLoop = 0;
+      while (changed && guardLoop < 12) {
+        changed = false;
+        guardLoop++;
+
+        if (dreamerPlayer && deaths.has(dreamerPlayer.seat) && actualDreamTarget && !deaths.has(actualDreamTarget)) {
+          if (addDeath(actualDreamTarget, "攝夢人出局連帶夢死")) {
+            notes.push(`攝夢人 ${dreamerPlayer.seat} 號出局，被攝夢者 ${actualDreamTarget} 號連帶出局。`);
+            changed = true;
+          }
+        }
+
+        if (beautyPlayer && deaths.has(beautyPlayer.seat) && rec.beautyCharm && !deaths.has(rec.beautyCharm)) {
+          if (addDeath(rec.beautyCharm, "狼美人出局魅惑殉情")) {
+            notes.push(`狼美人 ${beautyPlayer.seat} 號出局，被魅惑者 ${rec.beautyCharm} 號殉情出局。`);
+            changed = true;
+          }
+        }
+
+        if (loverSeats.length >= 2) {
+          const deadLover = loverSeats.find(s => deaths.has(s));
+          if (deadLover) {
+            loverSeats.forEach(s => {
+              if (!deaths.has(s) && addDeath(s, `丘比特情侶殉情（隨 ${deadLover} 號）`)) {
+                notes.push(`情侶殉情：${s} 號隨 ${deadLover} 號出局。`);
+                changed = true;
+              }
+            });
+          }
+        }
+      }
+
+      // 7) Build moderator dawn cues (Hunter / Wolf King shoot eligibility, Sheriff death)
+      const list = Array.from(deaths.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([seat, reasons]) => ({ seat, reason: reasons.join("；"), reasons }));
+
+      list.forEach(item => {
+        const p = m.players.find(pl => pl.seat === item.seat);
+        if (!p) return;
+        const poisoned = item.reasons.some(r => r.includes("女巫毒藥"));
+        const charmed = item.reasons.some(r => r.includes("殉情") || r.includes("連帶"));
+
+        if (p.role === "hunter") {
+          const canShoot = !charmed && (!poisoned || m.houseRules.hunterCanShootPoison === "can");
+          cues.push(canShoot
+            ? `🔫 獵人 ${p.seat} 號倒牌：【可以開槍】帶走一名玩家！`
+            : `🔫 獵人 ${p.seat} 號倒牌（${poisoned ? "中女巫毒藥" : "殉情/連帶"}）：【不可開槍】！`);
+        }
+        if (p.role === "wolf_king") {
+          const canShoot = !charmed && (!poisoned || m.houseRules.hunterCanShootPoison === "can");
+          cues.push(canShoot
+            ? `🔫 狼王 ${p.seat} 號倒牌：【可以開槍】帶走一名玩家！`
+            : `🔫 狼王 ${p.seat} 號倒牌（${poisoned ? "中女巫毒藥" : "殉情/連帶"}）：【不可開槍】！`);
+        }
+        if (m.sheriffSeat === p.seat) {
+          cues.push(`🎖️ 警長 ${p.seat} 號倒牌：天亮後需選擇【移交警徽】或【撕毀警徽】！`);
+        }
+      });
+
+      return {
+        list,
+        notes,
+        cues,
+        witchSavedThisNight,
+        actualWolfTarget,
+        actualPoisonTarget,
+        poisonAutoReflectHint
+      };
+    }
+
+    /**
+     * Propagates daytime deaths (banishment, hunter shot, knight duel, self-explode)
+     * across Lovers, Wolf Beauty charm, and Dreamer link.
+     */
+    function applyDayDeathsWithChains(m, initialSeat, reasonLabel) {
+      const died = [];
+      const queue = [{ seat: initialSeat, reason: reasonLabel }];
+      const rec = getNightRec(m.currentNight, m);
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        const p = m.players.find(pl => pl.seat === cur.seat);
+        if (!p || !p.alive) continue;
+
+        p.alive = false;
+        p.deathReason = cur.reason;
+        died.push({ seat: p.seat, role: p.role, reason: cur.reason });
+
+        // Lovers chain
+        if (p.lovers) {
+          m.players.forEach(other => {
+            if (other.seat !== p.seat && other.lovers && other.alive) {
+              queue.push({ seat: other.seat, reason: `第 ${m.currentNight} 天：情侶殉情（隨 ${p.seat} 號）` });
+            }
+          });
+        }
+        // Wolf Beauty chain (charmed target from last night)
+        if (p.role === "wolf_beauty" && rec.beautyCharm) {
+          const charmed = m.players.find(pl => pl.seat === rec.beautyCharm && pl.alive);
+          if (charmed) {
+            queue.push({ seat: charmed.seat, reason: `第 ${m.currentNight} 天：狼美人 ${p.seat} 號出局魅惑殉情` });
+          }
+        }
+        // Dreamer chain (if Dreamer dies in daytime, usually only night link applies in standard rules,
+        // so we do not force-kill daytime dreamed target unless it was night death)
+      }
+      return died;
+    }
+
+    function evaluateWinCondition(m) {
+      // Never trigger win before anyone has died (prevents Night 1 setup false positives)
+      if (m.players.every(p => p.alive)) {
+        return { ended: false };
+      }
+
+      const board = getActiveBoard(m);
+      const expected = countCampRoles(board.roles);
+
+      const alivePlayers = m.players.filter(p => p.alive);
+      const registeredPlayers = m.players.filter(p => p.role !== "");
+      if (registeredPlayers.length === 0) return { ended: false };
+
+      const regWolves = m.players.filter(p => isWolfCamp(p.role)).length;
+      const regGods = m.players.filter(p => ROLE_MAP[p.role]?.camp === "god").length;
+      const regVils = m.players.filter(p => ROLE_MAP[p.role]?.camp === "vil").length;
+
+      const aliveWolves = alivePlayers.filter(p => isWolfCamp(p.role));
+      const aliveGods = alivePlayers.filter(p => ROLE_MAP[p.role]?.camp === "god");
+      const aliveVils = alivePlayers.filter(p => ROLE_MAP[p.role]?.camp === "vil");
+      const unregisteredAlive = alivePlayers.filter(p => p.role === "").length;
+
+      // 1. Third-party Human-Wolf Lovers check
+      const aliveLovers = alivePlayers.filter(p => p.lovers);
+      if (aliveLovers.length >= 2) {
+        const loverHasWolf = aliveLovers.some(p => isWolfCamp(p.role));
+        const loverHasGood = aliveLovers.some(p => p.role !== "" && !isWolfCamp(p.role));
+        if (loverHasWolf && loverHasGood) {
+          const allRemainingAreLovers = alivePlayers.every(p => p.lovers);
+          if (allRemainingAreLovers) {
+            return {
+              ended: true,
+              type: "special",
+              title: "💘 遊戲結束 — 人狼戀情侶獲勝！",
+              sub: `場上僅剩人狼情侶 ${aliveLovers.map(p => `${p.seat} 號`).join(" 與 ")} 存活，達成第三方勝利條件！`
+            };
+          }
+        }
+      }
+
+      // 2. Good Camp Wins: all wolves eliminated (only when all expected wolves are registered or no unregistered left)
+      const wolvesAccounted = (expected.wolf > 0 && regWolves >= expected.wolf) || (unregisteredAlive === 0 && regWolves > 0);
+      if (wolvesAccounted && aliveWolves.length === 0) {
+        return {
+          ended: true,
+          type: "good",
+          title: "🛡️ 遊戲結束 — 好人陣營獲勝！",
+          sub: "場上所有狼人陣營皆已出局，好人陣營獲得勝利！"
+        };
+      }
+
+      // 3. Wolf Camp Wins (屠民): all villagers dead & at least one wolf alive
+      const vilsAccounted = (expected.vil > 0 && regVils >= expected.vil) || (unregisteredAlive === 0 && regVils > 0);
+      if (vilsAccounted && aliveVils.length === 0 && aliveWolves.length > 0) {
+        return {
+          ended: true,
+          type: "wolf",
+          title: "🐺 遊戲結束 — 狼人陣營獲勝（屠民）！",
+          sub: "場上所有平民皆已出局，符合「屠邊」勝利條件！"
+        };
+      }
+
+      // 4. Wolf Camp Wins (屠神): all gods dead & at least one wolf alive
+      const godsAccounted = (expected.god > 0 && regGods >= expected.god) || (unregisteredAlive === 0 && regGods > 0);
+      if (godsAccounted && aliveGods.length === 0 && aliveWolves.length > 0) {
+        return {
+          ended: true,
+          type: "wolf",
+          title: "🐺 遊戲結束 — 狼人陣營獲勝（屠神）！",
+          sub: "場上所有神職皆已出局，符合「屠邊」勝利條件！"
+        };
+      }
+
+      return { ended: false };
+    }
+
+    /* ============================================================
+       4. USER ACTIONS
+       ============================================================ */
+    function toggleFontSize() {
+      appState.largeText = !appState.largeText;
+      saveState();
+      renderAll();
+    }
+
+    function switchPlayerMode(count) {
+      closeCustomSelect(false);
+      appState.activeMode = count;
+      appState.customBoardOpen = false;
+      saveState();
+      renderAll();
+    }
+
+    function switchSubTab(tabName) {
+      closeCustomSelect(false);
+      appState.activeSubTab = tabName;
+      saveState();
+      renderAll();
+    }
+
+    function selectPreset(presetId) {
+      const m = getMode();
+      m.presetId = presetId;
+      saveState();
+      renderAll();
+      const board = getActiveBoard(m);
+      showToast(`已切換板子：${board.name}`);
+    }
+
+    function toggleCustomBoard() {
+      const m = getMode();
+      appState.customBoardOpen = !appState.customBoardOpen;
+      if (appState.customBoardOpen && (!Array.isArray(m.customRoles) || m.customRoles.length !== m.playerCount)) {
+        m.customRoles = [...getActiveBoard(m).roles];
+      }
+      renderPresetsTab(m);
+    }
+
+    function adjustCustomRole(roleId, delta) {
+      const m = getMode();
+      if (!Array.isArray(m.customRoles)) {
+        m.customRoles = [...getActiveBoard(m).roles];
+      }
+      if (delta > 0) {
+        m.customRoles.push(roleId);
+      } else {
+        const idx = m.customRoles.lastIndexOf(roleId);
+        if (idx !== -1) m.customRoles.splice(idx, 1);
+      }
+      renderPresetsTab(m);
+    }
+
+    function saveCustomBoard() {
+      const m = getMode();
+      if (!Array.isArray(m.customRoles) || m.customRoles.length !== m.playerCount) {
+        showToast(`角色總數必須剛好為 ${m.playerCount} 人！`);
+        return;
+      }
+      m.presetId = "custom";
+      appState.customBoardOpen = false;
+      saveState();
+      renderAll();
+      showToast("已套用自訂板子配置");
+    }
+
+    function applyPresetToRoster() {
+      const m = getMode();
+      const board = getActiveBoard(m);
+      if (m.players.some(p => p.role !== "") && !confirm("確定要依板子順序覆蓋目前的身分登記嗎？")) {
+        return;
+      }
+      pushUndoSnapshot(m, "依板子預填身分");
+      m.players.forEach((p, i) => {
+        p.role = board.roles[i] || "villager";
+      });
+      saveState();
+      renderAll();
+      showToast(`已依序預填「${board.name}」至 1~${m.playerCount} 號`);
+    }
+
+    function fillRemainingVillagers() {
+      const m = getMode();
+      const emptyPlayers = m.players.filter(p => p.role === "");
+      if (emptyPlayers.length === 0) {
+        showToast("所有座號皆已完成身分登記");
+        return;
+      }
+      pushUndoSnapshot(m, "未登記座位補為平民");
+      emptyPlayers.forEach(p => { p.role = "villager"; });
+      saveState();
+      renderAll();
+      showToast(`已將其餘 ${emptyPlayers.length} 位未登記玩家補為「平民」`);
+    }
+
+    function clearAllAssignments() {
+      const m = getMode();
+      if (!confirm("確定要清空所有玩家的身分登記與情侶標記？（夜晚紀錄保留）")) return;
+      pushUndoSnapshot(m, "清空身分登記");
+      m.players.forEach(p => {
+        p.role = "";
+        p.lovers = false;
+        p.idiotRevealed = false;
+      });
+      saveState();
+      renderAll();
+      showToast("已清空所有身分登記");
+    }
+
+    function updateHouseRule(key, val) {
+      const m = getMode();
+      m.houseRules[key] = val;
+      saveState();
+      renderAll();
+    }
+
+    function resetHouseRules() {
+      const m = getMode();
+      m.houseRules = { ...DEFAULT_HOUSE_RULES };
+      saveState();
+      renderAll();
+      showToast("已恢復預設房規");
+    }
+
+    function toggleQuickRosterBody() {
+      const m = getMode();
+      m.quickRosterExpanded = !m.quickRosterExpanded;
+      saveState();
+      renderScriptTab(m);
+    }
+
+    function getBoardMaxWolves(m = getMode()) {
+      return countCampRoles(getActiveBoard(m).roles).wolf;
+    }
+
+    function setPlayerRole(seat, roleId) {
+      const m = getMode();
+      const p = m.players.find(item => item.seat === seat);
+      if (!p) return;
+      const maxWolves = getBoardMaxWolves(m);
+      const currentWolves = m.players.filter(pl => isWolfCamp(pl.role)).length;
+      if (isWolfCamp(roleId) && !isWolfCamp(p.role) && currentWolves >= maxWolves) {
+        renderAll();
+        showToast(`本板子最多只能登記 ${maxWolves} 隻狼人（目前已達上限）`);
+        return;
+      }
+      p.role = roleId;
+      if (roleId !== "idiot") p.idiotRevealed = false;
+      saveState();
+      renderAll();
+      showToast(`${seat} 號身分 → ${ROLE_MAP[roleId]?.name || "未登記"}`);
+    }
+
+    function togglePlayerAlive(seat) {
+      const m = getMode();
+      const p = m.players.find(item => item.seat === seat);
+      if (!p) return;
+      pushUndoSnapshot(m, `手動切換 ${seat} 號生死`);
+      if (p.alive) {
+        const died = applyDayDeathsWithChains(m, seat, `第 ${m.currentNight} 天：手動標記出局`);
+        showToast(`已標記出局：${died.map(d => `${d.seat} 號`).join("、")}`);
+      } else {
+        p.alive = true;
+        p.deathReason = "";
+        showToast(`已恢復 ${seat} 號為存活狀態`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function togglePlayerLover(seat) {
+      const m = getMode();
+      const p = m.players.find(item => item.seat === seat);
+      if (!p) return;
+      const currentLovers = m.players.filter(pl => pl.lovers);
+      if (!p.lovers && currentLovers.length >= 2) {
+        showToast("已標記 2 位情侶，請先取消其中一位再重新選擇");
+        return;
+      }
+      p.lovers = !p.lovers;
+      saveState();
+      renderAll();
+    }
+
+    function toggleRoleForSeat(roleId, seat, allowMultiple = false) {
+      const m = getMode();
+      const p = m.players.find(item => item.seat === seat);
+      if (!p) return;
+      const maxWolves = getBoardMaxWolves(m);
+      const currentWolves = m.players.filter(pl => isWolfCamp(pl.role)).length;
+
+      if (allowMultiple) {
+        if (roleId === "wolf" && isWolfCamp(p.role)) {
+          p.role = "";
+          showToast(`已取消 ${seat} 號的狼人陣營登記`);
+        } else {
+          if (isWolfCamp(roleId) && !isWolfCamp(p.role) && currentWolves >= maxWolves) {
+            showToast(`本板子最多只能選擇 ${maxWolves} 隻狼人（目前已達上限）`);
+            return;
+          }
+          p.role = roleId;
+          m.selectedSpecialWolfSeat = seat;
+          showToast(`已登記 ${seat} 號為「${ROLE_MAP[roleId].name}」`);
+        }
+      } else {
+        if (p.role === roleId) {
+          p.role = "";
+          showToast(`已取消 ${seat} 號的「${ROLE_MAP[roleId].name}」登記`);
+        } else {
+          const alreadyHasThisRole = m.players.some(pl => pl.role === roleId);
+          if (isWolfCamp(roleId) && !isWolfCamp(p.role) && !alreadyHasThisRole && currentWolves >= maxWolves) {
+            showToast(`本板子最多只能登記 ${maxWolves} 隻狼人（請先取消一位狼人或改點選現有狼人座號）`);
+            return;
+          }
+          m.players.forEach(pl => {
+            if (pl.role === roleId) pl.role = "";
+          });
+          p.role = roleId;
+          showToast(`已登記 ${seat} 號為「${ROLE_MAP[roleId].name}」`);
+        }
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function setSelectedSpecialWolfSeat(val) {
+      const m = getMode();
+      m.selectedSpecialWolfSeat = Number(val) || 1;
+      saveState();
+    }
+
+    function assignSpecialWolf(roleId) {
+      const m = getMode();
+      if (!roleId) return;
+      const seat = Number(m.selectedSpecialWolfSeat);
+      const p = m.players.find(item => item.seat === seat);
+      if (!p) return;
+      const maxWolves = getBoardMaxWolves(m);
+      const currentWolves = m.players.filter(pl => isWolfCamp(pl.role)).length;
+      if (isWolfCamp(roleId) && !isWolfCamp(p.role) && currentWolves >= maxWolves) {
+        showToast(`本板子最多只能登記 ${maxWolves} 隻狼人（請先取消一位狼人或選擇現有狼人座號）`);
+        return;
+      }
+      if (roleId !== "wolf") {
+        // Unique special wolves: clear previous seat holding the same special wolf role
+        m.players.forEach(pl => {
+          if (pl.role === roleId && pl.seat !== seat) pl.role = "wolf";
+        });
+      }
+      p.role = roleId;
+      saveState();
+      renderAll();
+      showToast(`已指定 ${seat} 號為「${ROLE_MAP[roleId].name}」`);
+    }
+
+    function changeNight(delta) {
+      const m = getMode();
+      const next = m.currentNight + delta;
+      if (next < 1) return;
+      m.currentNight = next;
+      const rec = getNightRec(next, m);
+      m.phase = rec.applied ? "day" : "night";
+      saveState();
+      renderAll();
+    }
+
+    function resetCurrentNight() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      if (rec.applied) {
+        showToast("本晚已結算套用，請點上方「↩️ 撤銷」回到結算前");
+        return;
+      }
+      if (!confirm(`確定要清除第 ${m.currentNight} 夜的所有選擇？`)) return;
+      m.nights[m.currentNight] = getEmptyNightRecord(m.currentNight);
+      saveState();
+      renderAll();
+      showToast(`已清除第 ${m.currentNight} 夜選擇`);
+    }
+
+    function setMagicianSwapSeat(seat) {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      if (rec.applied) return;
+      if (m.houseRules.magicianRule === "once_per_game" && m.magicianSwappedOnce) {
+        showToast("房規限制：魔術師全局限發動一次交換");
+        return;
+      }
+      if (m.houseRules.magicianRule === "every_night_unique" && m.magicianSwappedSeats.includes(seat)) {
+        showToast(`${seat} 號本局已被交換過，依房規不可再次交換`);
+        return;
+      }
+      const [a, b] = rec.magicianSwap || [null, null];
+      if (a === seat) {
+        rec.magicianSwap = [b, null];
+      } else if (b === seat) {
+        rec.magicianSwap = [a, null];
+      } else if (!a) {
+        rec.magicianSwap = [seat, null];
+      } else if (!b) {
+        rec.magicianSwap = [a, seat];
+      } else {
+        rec.magicianSwap = [b, seat];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function clearMagicianSwap() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      if (rec.applied) return;
+      rec.magicianSwap = [null, null];
+      saveState();
+      renderAll();
+    }
+
+    function setNightAction(type, val) {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      if (rec.applied) {
+        showToast("本晚已結算，如需修改請先點「↩️ 撤銷」");
+        return;
+      }
+
+      if (type === "wolfKill") {
+        rec.wolfKill = rec.wolfKill === val ? null : val;
+        if (!rec.wolfKill) rec.witchSave = false;
+      } else if (type === "guardProtect") {
+        if (m.houseRules.guardNoConsec === "forbidden" && m.currentNight > 1) {
+          const prev = m.nights[m.currentNight - 1];
+          if (prev && prev.guardProtect === val) {
+            showToast("房規限制：不可連續兩晚守護同一人");
+            return;
+          }
+        }
+        rec.guardProtect = rec.guardProtect === val ? null : val;
+      } else if (type === "witchSave") {
+        if (m.witchAntidoteUsed) {
+          showToast("女巫解藥已用完");
+          return;
+        }
+        const actualTarget = getMagicianMappedSeat(rec, rec.wolfKill);
+        if (!actualTarget) {
+          showToast("目前尚未選擇狼人刀口");
+          return;
+        }
+        const targetPlayer = m.players.find(p => p.seat === actualTarget);
+        if (targetPlayer && targetPlayer.role === "witch" && !canWitchSelfSave(m, m.currentNight)) {
+          const msg = m.houseRules.witchSelfSave === "forbidden"
+            ? "房規限制：女巫全程禁止自救"
+            : "房規限制：女巫僅限第 1 夜可自救";
+          showToast(msg);
+          return;
+        }
+        rec.witchSave = !rec.witchSave;
+        if (rec.witchSave) rec.witchPoison = null;
+      } else if (type === "witchPoison") {
+        if (m.witchPoisonUsed) {
+          showToast("女巫毒藥已用完");
+          return;
+        }
+        if (rec.witchPoison === val) {
+          rec.witchPoison = null;
+        } else {
+          rec.witchPoison = val;
+          rec.witchSave = false;
+        }
+      } else if (type === "seerCheck") {
+        rec.seerCheck = rec.seerCheck === val ? null : val;
+      } else if (type === "dreamerTarget") {
+        const dreamer = m.players.find(p => p.role === "dreamer");
+        if (dreamer && dreamer.seat === val) {
+          showToast("攝夢人不可對自己攝夢");
+          return;
+        }
+        if (m.houseRules.dreamerRule === "custom_no_consec_kill_wolf" && m.currentNight > 1) {
+          const prev = m.nights[m.currentNight - 1];
+          if (prev && prev.dreamerTarget === val) {
+            showToast("自訂房規限制：不可連續兩晚攝夢同一人");
+            return;
+          }
+        }
+        rec.dreamerTarget = rec.dreamerTarget === val ? null : val;
+      } else if (type === "beautyCharm") {
+        const beauty = m.players.find(p => p.role === "wolf_beauty");
+        if (beauty && beauty.seat === val) {
+          showToast("狼美人不可魅惑自己");
+          return;
+        }
+        if (m.currentNight > 1) {
+          const prev = m.nights[m.currentNight - 1];
+          if (prev && prev.beautyCharm === val) {
+            showToast("狼美人不可連續兩晚魅惑同一人");
+            return;
+          }
+        }
+        rec.beautyCharm = rec.beautyCharm === val ? null : val;
+      } else if (type === "gargoyleCheck") {
+        rec.gargoyleCheck = rec.gargoyleCheck === val ? null : val;
+      } else if (type === "mechLearn") {
+        rec.mechLearn = rec.mechLearn === val ? null : val;
+        m.mechWolfLearnedSeat = rec.mechLearn;
+      } else if (type === "demonHunt") {
+        const dh = m.players.find(p => p.role === "demon_hunter");
+        if (dh && dh.seat === val) {
+          showToast("獵魔人不可狩獵自己");
+          return;
+        }
+        rec.demonHunt = rec.demonHunt === val ? null : val;
+      } else if (type === "nightmareReflect") {
+        if (m.nightmareReflectUsed) {
+          showToast("惡靈騎士反傷已於先前夜晚使用過");
+          return;
+        }
+        rec.nightmareReflect = rec.nightmareReflect === val ? null : val;
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function confirmDawn() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      if (rec.applied) {
+        m.phase = "day";
+        saveState();
+        renderAll();
+        return;
+      }
+
+      pushUndoSnapshot(m, `第 ${m.currentNight} 夜天亮結算`);
+
+      // Night 1 completion: automatically mark all remaining unregistered seats as Villagers
+      const autoVillagerSeats = [];
+      if (m.currentNight === 1) {
+        m.players.forEach(p => {
+          if (p.role === "") {
+            p.role = "villager";
+            autoVillagerSeats.push(p.seat);
+          }
+        });
+      }
+
+      const outcome = computeNightOutcome(m, rec);
+      const godSealed = m.bloodMoonSealNight === rec.night;
+
+      if (outcome.witchSavedThisNight) {
+        m.witchAntidoteUsed = true;
+      }
+      if (!godSealed && rec.witchPoison && !m.witchPoisonUsed) {
+        // Poison is ALWAYS consumed once used, even against Demon Hunter or Nightmare Knight
+        m.witchPoisonUsed = true;
+      }
+      if (!godSealed && rec.magicianSwap && rec.magicianSwap[0] && rec.magicianSwap[1]) {
+        m.magicianSwappedOnce = true;
+        rec.magicianSwap.forEach(s => {
+          if (!m.magicianSwappedSeats.includes(s)) m.magicianSwappedSeats.push(s);
+        });
+      }
+      if (rec.nightmareReflect && !m.nightmareReflectUsed) {
+        m.nightmareReflectUsed = true;
+      }
+
+      outcome.list.forEach(item => {
+        const pl = m.players.find(p => p.seat === item.seat);
+        if (pl && pl.alive) {
+          pl.alive = false;
+          pl.deathReason = `第 ${m.currentNight} 夜：${item.reason}`;
+        }
+      });
+
+      const seerRes = rec.seerCheck ? getCheckResult(m, rec, rec.seerCheck) : null;
+      const gargoyleTarget = rec.gargoyleCheck ? m.players.find(p => p.seat === rec.gargoyleCheck) : null;
+
+      rec.applied = true;
+      rec.resolvedDeaths = outcome.list;
+      rec.nightNotes = outcome.notes;
+      rec.logs = [
+        godSealed ? "🩸 血月降臨：今晚神職技能被封印" : null,
+        rec.magicianSwap && rec.magicianSwap[0] && rec.magicianSwap[1]
+          ? `魔術師交換：${rec.magicianSwap[0]} 號 ↔ ${rec.magicianSwap[1]} 號` : null,
+        rec.mechLearn ? `機械狼學習：${rec.mechLearn} 號（${ROLE_MAP[m.players.find(p => p.seat === rec.mechLearn)?.role]?.name || "未登記"}）` : null,
+        rec.dreamerTarget ? `攝夢人攝夢：${rec.dreamerTarget} 號` : null,
+        rec.guardProtect ? `守衛守護：${rec.guardProtect} 號` : null,
+        rec.wolfKill ? `狼人刀口：${rec.wolfKill} 號` : "狼人刀口：空刀／未記錄",
+        rec.beautyCharm ? `狼美人魅惑：${rec.beautyCharm} 號` : null,
+        rec.gargoyleCheck ? `石像鬼查驗：${rec.gargoyleCheck} 號（${ROLE_MAP[gargoyleTarget?.role]?.name || "未登記"}）` : null,
+        rec.witchSave
+          ? `女巫：使用解藥救起 ${outcome.actualWolfTarget} 號`
+          : (rec.witchPoison ? `女巫：使用毒藥毒 ${rec.witchPoison} 號` : "女巫：未用藥"),
+        seerRes ? `預言家查驗：${rec.seerCheck} 號${seerRes.swapped ? `（交換後為 ${seerRes.actualSeat} 號）` : ""} → ${seerRes.label}` : null,
+        rec.demonHunt ? `獵魔人狩獵：${rec.demonHunt} 號` : null,
+        rec.nightmareReflect ? `惡靈騎士反傷：${rec.nightmareReflect} 號` : null,
+        outcome.list.length > 0
+          ? `天亮倒牌：${outcome.list.map(x => `${x.seat} 號（${x.reason}）`).join("、")}`
+          : "天亮結果：平安夜（無人倒牌）"
+      ].filter(Boolean);
+
+      m.phase = "day";
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (autoVillagerSeats.length > 0) {
+        showToast(`第 1 夜登記完成！未登記的 ${autoVillagerSeats.join("、")} 號已自動設為平民`);
+      } else {
+        showToast(`已進入第 ${m.currentNight} 天白天`);
+      }
+    }
+
+    /* Daytime Actions */
+    function setSheriffSeat(val, isTransfer = false) {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      if (val === "" || val === null) {
+        return;
+      }
+      if (val === "NONE") {
+        pushUndoSnapshot(m, "無人上警／流警徽");
+        m.sheriffSeat = null;
+        m.sheriffDestroyed = false;
+        if (m.currentNight === 1) rec.day1SheriffDone = true;
+        rec.dayEvents.push("🎖️ 第 1 天警長競選：無人上警／流警徽");
+        saveState();
+        renderAll();
+        showToast("已確認流警徽，現已公布昨晚刀口");
+        return;
+      }
+      if (val === "DESTROY") {
+        pushUndoSnapshot(m, "撕毀警徽");
+        const prevSeat = m.sheriffSeat;
+        m.sheriffSeat = null;
+        m.sheriffDestroyed = true;
+        if (m.currentNight === 1) rec.day1SheriffDone = true;
+        rec.dayEvents.push(prevSeat ? `🎖️ 原警長 ${prevSeat} 號撕毀警徽（本局後續無警長）` : "🎖️ 警徽已撕毀（本局後續無警長）");
+        saveState();
+        renderAll();
+        showToast("已撕毀警徽");
+        return;
+      }
+      const seat = Number(val);
+      if (!seat) return;
+      const prevSeat = m.sheriffSeat;
+      pushUndoSnapshot(m, isTransfer ? `警徽移交給 ${seat} 號` : `警長當選：${seat} 號`);
+      m.sheriffSeat = seat;
+      m.sheriffDestroyed = false;
+      if (m.currentNight === 1 && !isTransfer) {
+        rec.day1SheriffDone = true;
+      }
+      rec.dayEvents.push(isTransfer
+        ? `🎖️ 原警長 ${prevSeat} 號將警徽移交給：${seat} 號`
+        : `🎖️ 警長當選：${seat} 號`);
+      saveState();
+      renderAll();
+      showToast(isTransfer ? `警徽已移交給 ${seat} 號` : `警長當選：${seat} 號！已顯示昨晚刀口`);
+    }
+
+    function executeDayShoot() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      const shooterSeat = Number(document.getElementById("dayShooterSelect")?.value || 0);
+      const targetSeat = Number(document.getElementById("dayShootTargetSelect")?.value || 0);
+      if (!targetSeat) {
+        showToast("請選擇開槍帶走的目標座號");
+        return;
+      }
+      pushUndoSnapshot(m, `開槍帶走 ${targetSeat} 號`);
+      const shooterName = shooterSeat
+        ? `${shooterSeat} 號（${ROLE_MAP[m.players.find(p => p.seat === shooterSeat)?.role]?.name || "開槍"}）`
+        : "開槍技能";
+      const died = applyDayDeathsWithChains(m, targetSeat, `第 ${m.currentNight} 天：遭 ${shooterName} 開槍帶走`);
+      rec.dayEvents.push(`🔫 ${shooterName} 開槍帶走 ${died.map(d => `${d.seat} 號`).join("、")}`);
+      saveState();
+      renderAll();
+      showToast(`已登記開槍帶走 ${died.map(d => `${d.seat} 號`).join("、")}`);
+    }
+
+    function executeWolfSelfExplode() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      const wolfSeat = Number(document.getElementById("dayExplodeWolfSelect")?.value || 0);
+      const takeSeat = Number(document.getElementById("dayExplodeTakeSelect")?.value || 0);
+      if (!wolfSeat) {
+        showToast("請選擇自爆的狼人座號");
+        return;
+      }
+      const wolfPlayer = m.players.find(p => p.seat === wolfSeat);
+      if (!wolfPlayer || !wolfPlayer.alive) return;
+
+      pushUndoSnapshot(m, `${wolfSeat} 號狼人自爆`);
+      const roleName = ROLE_MAP[wolfPlayer.role]?.name || "狼人";
+      const died1 = applyDayDeathsWithChains(m, wolfSeat, `第 ${m.currentNight} 天：${roleName}自爆出局`);
+      let died2 = [];
+      if (takeSeat && takeSeat !== wolfSeat) {
+        died2 = applyDayDeathsWithChains(m, takeSeat, `第 ${m.currentNight} 天：遭白狼王 ${wolfSeat} 號自爆帶走`);
+      }
+      const extraStr = died2.length ? `，並帶走 ${died2.map(d => `${d.seat} 號`).join("、")}` : "";
+      rec.dayEvents.push(`💣 ${wolfSeat} 號（${roleName}）自爆出局${extraStr}（直接進入黑夜，無遺言）`);
+      saveState();
+      renderAll();
+      showToast(`${wolfSeat} 號自爆已記錄！可點擊「進入下一夜」`);
+    }
+
+    function executeKnightDuel() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      if (m.knightUsed) {
+        showToast("騎士決鬥技能本局已使用過");
+        return;
+      }
+      const targetSeat = Number(document.getElementById("dayKnightTargetSelect")?.value || 0);
+      if (!targetSeat) {
+        showToast("請選擇騎士決鬥的對象");
+        return;
+      }
+      const target = m.players.find(p => p.seat === targetSeat);
+      const knight = m.players.find(p => p.role === "knight" && p.alive);
+      if (!target || !target.alive) return;
+      if (!target.role) {
+        showToast(`請先確認並登記 ${targetSeat} 號的身分後再執行決鬥`);
+        return;
+      }
+
+      pushUndoSnapshot(m, `騎士決鬥 ${targetSeat} 號`);
+      m.knightUsed = true;
+
+      if (isWolfCamp(target.role)) {
+        const died = applyDayDeathsWithChains(m, targetSeat, `第 ${m.currentNight} 天：遭騎士決鬥出局`);
+        rec.dayEvents.push(`⚔️ 騎士決鬥 ${targetSeat} 號（狼人陣營）成功！${died.map(d => `${d.seat} 號`).join("、")}出局，立即進入黑夜。`);
+        saveState();
+        renderAll();
+        showToast(`決鬥成功！${targetSeat} 號為狼人出局，直接進入黑夜`);
+      } else {
+        if (knight) {
+          const died = applyDayDeathsWithChains(m, knight.seat, `第 ${m.currentNight} 天：騎士決鬥好人以死謝罪`);
+          rec.dayEvents.push(`⚔️ 騎士 ${knight.seat} 號決鬥 ${targetSeat} 號（好人）失敗，騎士以死謝罪（${died.map(d => `${d.seat} 號`).join("、")}出局），白天繼續。`);
+          showToast(`決鬥失敗！騎士 ${knight.seat} 號以死謝罪，白天繼續`);
+        } else {
+          rec.dayEvents.push(`⚔️ 騎士決鬥 ${targetSeat} 號（好人）失敗，騎士以死謝罪（尚未登記騎士座號，請手動點選騎士出局）。`);
+          showToast("對象為好人，騎士應自刎出局（尚未登記騎士座號）");
+        }
+        saveState();
+        renderAll();
+      }
+    }
+
+    function triggerIdiotReveal() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      const idiot = m.players.find(p => p.role === "idiot" && p.alive);
+      if (!idiot) {
+        showToast("請先在上方快覽列登記白痴座號");
+        return;
+      }
+      if (idiot.idiotRevealed) {
+        showToast("白痴已翻牌過（僅限免疫一次公投放逐）");
+        return;
+      }
+      pushUndoSnapshot(m, `白痴 ${idiot.seat} 號翻牌免死`);
+      idiot.idiotRevealed = true;
+      rec.dayEvents.push(`🤡 白痴 ${idiot.seat} 號被公投時翻牌免死，繼續存活但失去投票權`);
+      saveState();
+      renderAll();
+      showToast(`白痴 ${idiot.seat} 號已翻牌免死（失去投票權）`);
+    }
+
+    function executeDayBanish() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      const seat = Number(document.getElementById("dayBanishSelect")?.value || 0);
+      if (!seat) {
+        rec.banishedSeat = null;
+        rec.dayEvents.push("⚖️ 白天公投：平安日（無人放逐）");
+        saveState();
+        renderAll();
+        showToast("已記錄本日為平安日");
+        return;
+      }
+      const target = m.players.find(p => p.seat === seat && p.alive);
+      if (!target) return;
+
+      if (target.role === "idiot" && !target.idiotRevealed) {
+        if (confirm(`${seat} 號是尚未翻牌的「白痴」，要改為【白痴翻牌免死】嗎？\n（按「確定」翻牌免死；按「取消」強制放逐）`)) {
+          triggerIdiotReveal();
+          return;
+        }
+      }
+
+      pushUndoSnapshot(m, `白天放逐 ${seat} 號`);
+      rec.banishedSeat = seat;
+      const died = applyDayDeathsWithChains(m, seat, `第 ${m.currentNight} 天：白天公投放逐出局`);
+      rec.dayEvents.push(`⚖️ 白天放逐：${died.map(d => `${d.seat} 號`).join("、")}出局`);
+
+      if (target.role === "blood_moon") {
+        m.bloodMoonSealNight = m.currentNight + 1;
+        rec.dayEvents.push(`🩸 血月使徒 ${seat} 號被放逐！第 ${m.currentNight + 1} 夜所有神職技能將被封印。`);
+        showToast(`血月使徒被放逐！下一夜神職技能將被封印`);
+      } else if (target.role === "hunter" || target.role === "wolf_king") {
+        showToast(`${seat} 號（${ROLE_MAP[target.role].name}）被放逐！可於上方「開槍帶人」記錄帶走目標`);
+      } else {
+        showToast(`已放逐 ${died.map(d => `${d.seat} 號`).join("、")}`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function proceedToNextNight() {
+      const m = getMode();
+      const rec = getNightRec(m.currentNight, m);
+      pushUndoSnapshot(m, `進入第 ${m.currentNight + 1} 夜`);
+      rec.dayCompleted = true;
+      m.currentNight += 1;
+      m.phase = "night";
+      getNightRec(m.currentNight, m);
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast(`已進入第 ${m.currentNight} 夜`);
+    }
+
+    function startNextGame() {
+      const m = getMode();
+      const hasProgress = m.currentNight > 1 || m.phase === "day" || m.players.some(p => p.role !== "" || !p.alive);
+      if (hasProgress && !confirm("確定要結束目前戰局並開啟下一局嗎？\n（會保留目前板子與房規，所有玩家回復為「未登記」與存活狀態）")) {
+        return;
+      }
+      const next = createInitialModeState(m.playerCount);
+      next.presetId = m.presetId;
+      next.customRoles = m.customRoles ? [...m.customRoles] : null;
+      next.houseRules = { ...m.houseRules };
+      appState.modes[m.playerCount] = next;
+      appState.activeSubTab = "script";
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("已開啟新一局！座位身分已重設為「未登記」");
+    }
+
+    function jumpToNight(num) {
+      const m = getMode();
+      m.currentNight = num;
+      const rec = getNightRec(num, m);
+      m.phase = rec.applied ? "day" : "night";
+      saveState();
+      switchSubTab("script");
+    }
+
+    /* ============================================================
+       5. SPEECH TIMER (OFFLINE WEB AUDIO BEEP)
+       ============================================================ */
+    const timerState = {
+      open: false,
+      total: 90,
+      remaining: 90,
+      running: false,
+      soundOn: true,
+      intervalId: null
+    };
+
+    function playBeep(freq = 880, duration = 0.16) {
+      if (!timerState.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function renderTimer() {
+      const drawer = document.getElementById("timerDrawer");
+      drawer.classList.toggle("open", timerState.open);
+      const mins = String(Math.floor(timerState.remaining / 60)).padStart(2, "0");
+      const secs = String(timerState.remaining % 60).padStart(2, "0");
+      const disp = document.getElementById("timerDisplay");
+      disp.textContent = `${mins}:${secs}`;
+      disp.classList.toggle("urgent", timerState.remaining <= 10 && timerState.remaining > 0);
+      const pct = timerState.total > 0 ? Math.max(0, Math.min(100, (timerState.remaining / timerState.total) * 100)) : 0;
+      const bar = document.getElementById("timerProgressBar");
+      bar.style.width = `${pct}%`;
+      bar.style.background = timerState.remaining <= 10 ? "var(--wolf)" : "var(--gold)";
+      document.getElementById("timerStartBtn").textContent = timerState.running ? "⏸ 暫停" : "▶ 開始";
+      document.getElementById("timerSoundBtn").textContent = timerState.soundOn ? "🔔 提示音：開" : "🔕 提示音：關";
+    }
+
+    function toggleTimerDrawer() {
+      timerState.open = !timerState.open;
+      renderTimer();
+    }
+
+    function setTimerPreset(seconds) {
+      stopTimerInterval();
+      timerState.total = seconds;
+      timerState.remaining = seconds;
+      renderTimer();
+    }
+
+    function adjustTimer(delta) {
+      timerState.total = Math.max(10, timerState.total + delta);
+      timerState.remaining = Math.max(0, timerState.remaining + delta);
+      renderTimer();
+    }
+
+    function stopTimerInterval() {
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      timerState.running = false;
+    }
+
+    function toggleTimerRun() {
+      if (timerState.running) {
+        stopTimerInterval();
+        renderTimer();
+        return;
+      }
+      if (timerState.remaining <= 0) {
+        timerState.remaining = timerState.total;
+      }
+      timerState.running = true;
+      timerState.intervalId = setInterval(() => {
+        timerState.remaining = Math.max(0, timerState.remaining - 1);
+        if (timerState.remaining === 10) playBeep(660, 0.14);
+        if (timerState.remaining === 0) {
+          playBeep(980, 0.35);
+          stopTimerInterval();
+          showToast("⏱️ 發言時間到！");
+        }
+        renderTimer();
+      }, 1000);
+      renderTimer();
+    }
+
+    function resetTimer() {
+      stopTimerInterval();
+      timerState.remaining = timerState.total;
+      renderTimer();
+    }
+
+    function toggleTimerSound() {
+      timerState.soundOn = !timerState.soundOn;
+      renderTimer();
+    }
+
+    /* ============================================================
+       6. RENDERING
+       ============================================================ */
+    function renderWinBanner(m) {
+      const banner = document.getElementById("winBanner");
+      const res = evaluateWinCondition(m);
+      banner.className = "win-banner";
+      if (res.ended) {
+        banner.classList.add("show", res.type);
+        document.getElementById("winBannerTitle").textContent = res.title;
+        document.getElementById("winBannerSub").textContent = res.sub;
+      }
+    }
+
+    function renderPresetsTab(m) {
+      const board = getActiveBoard(m);
+      document.getElementById("presetModeTitle").textContent = `${m.playerCount} 人局`;
+      document.getElementById("currentPresetBadge").textContent = `目前板子：${board.name}（${board.meta}）`;
+
+      const hasCupid = board.roles.includes("cupid") || m.players.some(p => p.role === "cupid");
+      document.getElementById("specialWinText").textContent = hasCupid
+        ? "本局含「丘比特」：若結成「人狼戀」，情侶屬於第三方陣營，需淘汰其餘所有玩家才可獨贏；若為純好人戀或純狼戀，仍依屠邊判定。"
+        : "一般屠邊局無額外第三方條件；若手動標記人狼情侶且場上僅剩該對情侶，系統亦會自動判定情侶獲勝。";
+
+      const grid = document.getElementById("presetGrid");
+      grid.innerHTML = "";
+      PRESETS[m.playerCount].forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `preset-btn ${p.id === board.id ? "selected" : ""}`;
+        btn.onclick = () => selectPreset(p.id);
+
+        const roleCounts = {};
+        p.roles.forEach(rId => {
+          const rName = ROLE_MAP[rId]?.name || rId;
+          roleCounts[rName] = (roleCounts[rName] || 0) + 1;
+        });
+        const summaryStr = Object.entries(roleCounts)
+          .map(([name, cnt]) => (cnt > 1 ? `${name}×${cnt}` : name))
+          .join("、");
+
+        btn.innerHTML = `
+          <div class="preset-name">${p.name}</div>
+          <div class="preset-meta">${p.meta}</div>
+          <div class="preset-roles">${summaryStr}</div>
+        `;
+        grid.appendChild(btn);
+      });
+
+      // Custom board drawer
+      const customWrap = document.getElementById("customBoardWrap");
+      if (appState.customBoardOpen) {
+        customWrap.style.display = "block";
+        const curRoles = Array.isArray(m.customRoles) ? m.customRoles : [...board.roles];
+        const total = curRoles.length;
+        const camps = countCampRoles(curRoles);
+        const roleCountMap = {};
+        curRoles.forEach(id => { roleCountMap[id] = (roleCountMap[id] || 0) + 1; });
+
+        customWrap.innerHTML = `
+          <div class="custom-board-panel">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div>
+                <strong>🛠️ 自訂 ${m.playerCount} 人板子</strong>
+                <span class="tag ${total === m.playerCount ? "vil" : "wolf"}" style="margin-left:8px;">
+                  目前 ${total} / ${m.playerCount} 人（${camps.wolf}狼 ${camps.god}神 ${camps.vil}民）
+                </span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn sm primary" ${total !== m.playerCount ? "disabled" : ""} onclick="saveCustomBoard()">套用自訂板子</button>
+                <button type="button" class="btn sm" onclick="toggleCustomBoard()">關閉</button>
+              </div>
+            </div>
+            <div class="custom-role-grid">
+              ${ROLES.filter(r => r.id !== "").map(r => {
+                const cnt = roleCountMap[r.id] || 0;
+                return `
+                  <div class="custom-role-item">
+                    <span>${r.name}</span>
+                    <div class="stepper">
+                      <button type="button" onclick="adjustCustomRole('${r.id}', -1)" ${cnt <= 0 ? "disabled" : ""}>−</button>
+                      <span>${cnt}</span>
+                      <button type="button" onclick="adjustCustomRole('${r.id}', 1)">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        customWrap.style.display = "none";
+      }
+
+      // Sync rule selects
+      document.getElementById("ruleWitchSelfSave").value = m.houseRules.witchSelfSave;
+      document.getElementById("ruleGuardConsec").value = m.houseRules.guardNoConsec;
+      document.getElementById("ruleDoubleProtect").value = m.houseRules.doubleProtectKill;
+      document.getElementById("ruleHunterPoison").value = m.houseRules.hunterCanShootPoison;
+      document.getElementById("ruleDreamerMode").value = m.houseRules.dreamerRule;
+      document.getElementById("ruleMagicianMode").value = m.houseRules.magicianRule;
+      document.getElementById("ruleFirstNightLW").value = m.houseRules.firstNightLastWords;
+      enhanceAllSelects();
+    }
+
+    function makeSeatButtonsHtml(m, opts) {
+      const { onClickExpr, isActive, isDisabled, activeClass, showSub = true } = opts;
+      return m.players.map(p => {
+        const disabled = isDisabled ? isDisabled(p) : false;
+        const active = isActive ? isActive(p) : false;
+        const sub = ROLE_MAP[p.role]?.short || "·";
+        const cls = `num-btn ${active ? activeClass : ""}`;
+        return `<button type="button" class="${cls}" ${disabled ? "disabled" : ""} onclick="${onClickExpr(p.seat)}">
+          <span class="seat-num">${p.seat}</span>
+          ${showSub ? `<span class="seat-sub">${p.alive ? sub : "亡"}</span>` : ""}
+        </button>`;
+      }).join("");
+    }
+
+    function renderScriptTab(m) {
+      const n = m.currentNight;
+      const rec = getNightRec(n, m);
+      const board = getActiveBoard(m);
+      const aliveCount = m.players.filter(p => p.alive).length;
+
+      // Sticky HUD
+      const phaseBadge = m.phase === "night"
+        ? `<span class="phase-pill night">🌙 第 ${n} 夜</span>`
+        : `<span class="phase-pill day">☀️ 第 ${n} 天白天</span>`;
+      const potionTags = board.roles.includes("witch") || m.players.some(p => p.role === "witch")
+        ? `<span class="tag ${m.witchAntidoteUsed ? "" : "vil"}">解藥 ${m.witchAntidoteUsed ? "已用" : "可用"}</span>
+           <span class="tag ${m.witchPoisonUsed ? "" : "wolf"}">毒藥 ${m.witchPoisonUsed ? "已用" : "可用"}</span>`
+        : "";
+      const sheriffTag = m.sheriffSeat
+        ? `<span class="tag gold">🎖️ 警長 ${m.sheriffSeat}號</span>`
+        : (m.sheriffDestroyed ? `<span class="tag">警徽已撕</span>` : "");
+
+      document.getElementById("hudStatus").innerHTML = `
+        ${phaseBadge}
+        <span class="tag">存活 ${aliveCount}/${m.playerCount}</span>
+        ${potionTags}
+        ${sheriffTag}
+      `;
+      const undoBtn = document.getElementById("undoBtn");
+      undoBtn.disabled = !m.undoStack || m.undoStack.length === 0;
+      undoBtn.textContent = m.undoStack && m.undoStack.length > 0
+        ? `↩️ 撤銷 (${m.undoStack.length})`
+        : "↩️ 撤銷";
+
+      // Quick Roster & Role Balance Verification Strip
+      document.getElementById("quickRosterCount").textContent = m.playerCount;
+      const emptyCount = m.players.filter(p => p.role === "").length;
+      const fillBtn = document.getElementById("fillVillagersBtn");
+      fillBtn.style.display = emptyCount > 0 ? "inline-flex" : "none";
+      fillBtn.textContent = `✨ 剩餘 ${emptyCount} 位補為平民`;
+
+      const expected = countCampRoles(board.roles);
+      const regWolves = m.players.filter(p => isWolfCamp(p.role)).length;
+      const regGods = m.players.filter(p => ROLE_MAP[p.role]?.camp === "god").length;
+      const regVils = m.players.filter(p => ROLE_MAP[p.role]?.camp === "vil").length;
+
+      document.getElementById("balanceStrip").innerHTML = `
+        <span class="tag gold">${board.name}</span>
+        <span class="tag ${regWolves === expected.wolf ? "wolf" : ""}">狼 ${regWolves}/${expected.wolf}${regWolves === expected.wolf ? " ✓" : ""}</span>
+        <span class="tag ${regGods === expected.god ? "god" : ""}">神 ${regGods}/${expected.god}${regGods === expected.god ? " ✓" : ""}</span>
+        <span class="tag ${regVils === expected.vil ? "vil" : ""}">民 ${regVils}/${expected.vil}${regVils === expected.vil ? " ✓" : ""}</span>
+        ${emptyCount > 0 ? `<span class="tag copper">未登記 ${emptyCount} 人</span>` : `<span class="tag vil">全員已登記 ✓</span>`}
+      `;
+
+      const chipsEl = document.getElementById("quickRosterChips");
+      chipsEl.style.display = m.quickRosterExpanded ? "grid" : "none";
+      chipsEl.innerHTML = m.players.map(p => `
+        <div class="quick-chip ${p.alive ? "" : "dead"}">
+          <button type="button" class="quick-chip-seat" title="點擊切換 ${p.seat} 號存活/出局" onclick="togglePlayerAlive(${p.seat})">
+            ${p.seat}號${m.sheriffSeat === p.seat ? "🎖️" : ""}${p.idiotRevealed ? "🤡" : ""}
+          </button>
+          <select class="quick-chip-select" aria-label="設定 ${p.seat} 號職業" onchange="setPlayerRole(${p.seat}, this.value)">
+            ${ROLES.map(r => `<option value="${r.id}" ${p.role === r.id ? "selected" : ""}>${r.name}</option>`).join("")}
+          </select>
+          <button type="button" class="quick-chip-icon" style="color:${p.lovers ? "var(--lover)" : "var(--text-muted)"};" title="標記/取消情侶" onclick="togglePlayerLover(${p.seat})">
+            ${p.lovers ? "💘" : "♡"}
+          </button>
+        </div>
+      `).join("");
+
+      const container = document.getElementById("phaseContentContainer");
+      if (m.phase === "day") {
+        renderDayPhase(m, rec, board, container);
+      } else {
+        renderNightPhase(m, rec, board, container);
+      }
+      enhanceAllSelects();
+    }
+
+    function renderNightPhase(m, rec, board, container) {
+      const n = m.currentNight;
+      const shouldShowStep = (roleId) => board.roles.includes(roleId) || m.players.some(p => p.role === roleId);
+      const godSealed = m.bloodMoonSealNight === n;
+
+      let stepCounter = 0;
+      const cardsHtml = [];
+
+      const addStep = (cls, title, scriptHtml, bodyHtml, extraBadges = "", closeScriptHtml = "") => {
+        stepCounter++;
+        cardsHtml.push(`
+          <div class="step-card ${cls}">
+            <div class="step-header">
+              <div class="step-title-wrap">
+                <span class="step-order">STEP ${stepCounter}</span>
+                <span class="step-role">${title}</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">${extraBadges}</div>
+            </div>
+            <div class="script-line"><span class="script-badge">口播</span>${scriptHtml}</div>
+            ${bodyHtml}
+            ${closeScriptHtml ? `<div class="script-line script-close"><span class="script-badge">結束口播</span>${closeScriptHtml}</div>` : ""}
+          </div>
+        `);
+      };
+
+      const maxWolves = getBoardMaxWolves(m);
+      const currentWolvesCount = m.players.filter(p => isWolfCamp(p.role)).length;
+
+      const roleTagButtons = (roleId, allowMultiple = false) => {
+        const isWolfRole = isWolfCamp(roleId);
+        const alreadyHasThisRole = !allowMultiple && m.players.some(pl => pl.role === roleId);
+        return makeSeatButtonsHtml(m, {
+          onClickExpr: s => `toggleRoleForSeat('${roleId}', ${s}, ${allowMultiple})`,
+          isActive: p => (allowMultiple && roleId === "wolf") ? isWolfCamp(p.role) : p.role === roleId,
+          isDisabled: p => {
+            if (!isWolfRole) return false;
+            if (isWolfCamp(p.role)) return false; // Always allow deselecting or upgrading an existing wolf seat
+            if (!allowMultiple && alreadyHasThisRole) return false; // Moving unique wolf role keeps count same
+            return currentWolvesCount >= maxWolves;
+          },
+          activeClass: "active-role"
+        });
+      };
+
+      const deadRoleCue = (roleId) => {
+        const reg = m.players.filter(p => p.role === roleId);
+        if (reg.length > 0 && reg.every(p => !p.alive)) {
+          return `<span class="tag wolf">💀 此角已出局（仍請照常唸稿停頓約 5 秒防抿聲）</span>`;
+        }
+        return "";
+      };
+
+      const seatLabelForRole = (roleId) => {
+        const seats = m.players.filter(p => p.role === roleId);
+        if (seats.length === 0) return "尚未登記";
+        return seats.map(p => `${p.seat} 號${p.alive ? "" : "(已出局)"}`).join("、");
+      };
+
+      // STEP: Close eyes
+      addStep(
+        "",
+        "🌑 天黑請閉眼",
+        "<strong>天黑請閉眼。</strong>",
+        `<div class="hint-line">請所有玩家閉眼並保持安靜。第 1 夜叫到各角色睜眼時，直接點選號碼即可完成身分登記。</div>
+         ${godSealed ? `<div class="hint-line warn">🩸 血月降臨生效中：昨日血月使徒被放逐，今晚所有神職技能皆被封印（仍請照常唸稿防抿聲）。</div>` : ""}
+         <div style="margin-top:8px;"><button type="button" class="btn sm danger" onclick="resetCurrentNight()">清除本晚所有選擇</button></div>`
+      );
+
+      // STEP: Cupid (Night 1)
+      if (n === 1 && shouldShowStep("cupid")) {
+        const lovers = m.players.filter(p => p.lovers);
+        let loverFactionText = "尚未選滿 2 位情侶";
+        if (lovers.length === 2) {
+          const wCount = lovers.filter(p => isWolfCamp(p.role)).length;
+          const anyEmpty = lovers.some(p => p.role === "");
+          if (anyEmpty) {
+            loverFactionText = `已連結 ${lovers[0].seat} 號 💘 ${lovers[1].seat} 號（待狼隊登記後自動判定陣營）`;
+          } else if (wCount === 1) {
+            loverFactionText = `💘 人狼戀（${lovers[0].seat} 號 & ${lovers[1].seat} 號）— 第三方陣營！需淘汰其他所有人獲勝。`;
+          } else if (wCount === 2) {
+            loverFactionText = `🐺 純狼戀（${lovers[0].seat} 號 & ${lovers[1].seat} 號）— 屬於狼人陣營。`;
+          } else {
+            loverFactionText = `🛡️ 純好人戀（${lovers[0].seat} 號 & ${lovers[1].seat} 號）— 屬於好人陣營。`;
+          }
+        }
+        addStep(
+          "lover-step",
+          "💘 丘比特（第 1 夜）",
+          "<strong>丘比特請睜眼，請選擇兩名玩家結為情侶。</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記丘比特：</span>
+            <div class="num-picker">${roleTagButtons("cupid", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">連結情侶(2人)：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `togglePlayerLover(${s})`,
+              isActive: p => p.lovers,
+              isDisabled: () => false,
+              activeClass: "active-lover"
+            })}</div>
+          </div>
+          <div class="hint-line good">丘比特：${seatLabelForRole("cupid")}｜${loverFactionText}</div>`,
+          "",
+          "<strong>丘比特請閉眼。</strong>（輕觸兩位情侶）<strong>情侶請睜眼，確認彼此身分。</strong>……<strong>情侶請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Magician (Every night)
+      if (shouldShowStep("magician")) {
+        const deadCue = deadRoleCue("magician");
+        const alive = isRoleAlive(m, "magician");
+        const [sA, sB] = rec.magicianSwap || [null, null];
+        const lockedByRule = (m.houseRules.magicianRule === "once_per_game" && m.magicianSwappedOnce) || !alive || godSealed;
+        addStep(
+          `copper-step ${!alive ? "dead-role-step" : ""}`,
+          "🪄 魔術師",
+          "<strong>魔術師請睜眼，今晚你要交換哪兩名玩家的號碼？</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記魔術師：</span>
+            <div class="num-picker">${roleTagButtons("magician", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">交換兩號：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setMagicianSwapSeat(${s})`,
+              isActive: p => p.seat === sA || p.seat === sB,
+              isDisabled: p => !p.alive || lockedByRule || (m.houseRules.magicianRule === "every_night_unique" && m.magicianSwappedSeats.includes(p.seat)),
+              activeClass: "active-copper"
+            })}</div>
+          </div>
+          <div class="hint-line ${sA && sB ? "gold" : ""}">
+            魔術師：${seatLabelForRole("magician")}｜${sA && sB
+              ? `今晚交換：<strong>${sA} 號 ↔ ${sB} 號</strong> <button type="button" class="btn sm" style="margin-left:6px;" onclick="clearMagicianSwap()">取消交換</button>`
+              : (sA ? `已選 ${sA} 號，請再點選第二位玩家` : "今晚不交換")}
+          </div>
+          ${m.houseRules.magicianRule === "once_per_game" && m.magicianSwappedOnce ? `<div class="hint-line">魔術師本局交換次數已用完（仍請照常口播）。</div>` : ""}
+          ${m.houseRules.magicianRule === "every_night_unique" && m.magicianSwappedSeats.length ? `<div class="hint-line">本局已被交換過（鎖定）：${m.magicianSwappedSeats.join("、")} 號。</div>` : ""}`,
+          deadCue,
+          "<strong>魔術師請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Mech Wolf (Night 1)
+      if (n === 1 && shouldShowStep("mech_wolf")) {
+        const learnedPlayer = rec.mechLearn ? m.players.find(p => p.seat === rec.mechLearn) : null;
+        addStep(
+          "wolf-step",
+          "⚙️ 機械狼（第 1 夜單獨睜眼）",
+          "<strong>機械狼請睜眼，今晚你要學習哪一位玩家的技能？</strong>（待確認後比出對方身分）",
+          `<div class="target-row">
+            <span class="target-label">登記機械狼：</span>
+            <div class="num-picker">${roleTagButtons("mech_wolf", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">學習對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('mechLearn', ${s})`,
+              isActive: p => rec.mechLearn === p.seat,
+              isDisabled: p => !p.alive || p.role === "mech_wolf",
+              activeClass: "active-copper"
+            })}</div>
+          </div>
+          <div class="hint-line">機械狼：${seatLabelForRole("mech_wolf")}｜學習對象：${rec.mechLearn ? `${rec.mechLearn} 號（${ROLE_MAP[learnedPlayer?.role]?.name || "未登記"}）` : "尚未選擇"}（首夜不與狼隊相認）。</div>`,
+          "",
+          "<strong>機械狼請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Dreamer (Every night!)
+      if (shouldShowStep("dreamer")) {
+        const deadCue = deadRoleCue("dreamer");
+        const alive = isRoleAlive(m, "dreamer");
+        const prevDream = n > 1 ? m.nights[n - 1]?.dreamerTarget : null;
+        const dreamerPlayer = m.players.find(p => p.role === "dreamer");
+        const isConsecWarn = prevDream && rec.dreamerTarget === prevDream && m.houseRules.dreamerRule === "standard_immune_consec_die";
+
+        addStep(
+          `good-step ${!alive ? "dead-role-step" : ""}`,
+          "💤 攝夢人",
+          "<strong>攝夢人請睜眼，今晚你要攝夢哪一位玩家？</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記攝夢人：</span>
+            <div class="num-picker">${roleTagButtons("dreamer", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">攝夢對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('dreamerTarget', ${s})`,
+              isActive: p => rec.dreamerTarget === p.seat,
+              isDisabled: p => !p.alive || !alive || godSealed || (dreamerPlayer && p.seat === dreamerPlayer.seat) || (m.houseRules.dreamerRule === "custom_no_consec_kill_wolf" && prevDream === p.seat),
+              activeClass: "active-copper"
+            })}</div>
+          </div>
+          <div class="hint-line">攝夢人：${seatLabelForRole("dreamer")}${prevDream ? `｜上一晚攝夢：${prevDream} 號` : ""}</div>
+          ${isConsecWarn ? `<div class="hint-line warn">⚠️ ${prevDream} 號連續兩晚被攝夢，將於今晚觸發「夢死」出局！</div>` : ""}`,
+          deadCue,
+          "<strong>攝夢人請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Guard (Every night)
+      if (shouldShowStep("guard")) {
+        const deadCue = deadRoleCue("guard");
+        const alive = isRoleAlive(m, "guard");
+        const prevGuard = n > 1 && m.houseRules.guardNoConsec === "forbidden" ? m.nights[n - 1]?.guardProtect : null;
+        addStep(
+          `good-step ${!alive ? "dead-role-step" : ""}`,
+          "🛡️ 守衛",
+          "<strong>守衛請睜眼，今晚你要守護哪一位玩家？</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記守衛：</span>
+            <div class="num-picker">${roleTagButtons("guard", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">守護對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('guardProtect', ${s})`,
+              isActive: p => rec.guardProtect === p.seat,
+              isDisabled: p => !p.alive || !alive || godSealed || prevGuard === p.seat,
+              activeClass: "active-save"
+            })}</div>
+          </div>
+          <div class="hint-line">守衛：${seatLabelForRole("guard")}${prevGuard ? `｜<span style="color:var(--wolf);">上一晚守過 ${prevGuard} 號（今晚自動鎖定）</span>` : ""}</div>`,
+          deadCue,
+          "<strong>守衛請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Wolves (Every night)
+      const registeredWolves = m.players.filter(p => isWolfCamp(p.role));
+      const wolfSummary = registeredWolves.length
+        ? registeredWolves.map(p => `${p.seat}號(${ROLE_MAP[p.role].name}${p.alive ? "" : "·亡"})`).join("、")
+        : "尚未登記";
+      const hasSoloWolf = shouldShowStep("gargoyle") || shouldShowStep("mech_wolf");
+      const PACK_SPECIAL_WOLVES = ["wolf_king", "white_wolf_king", "wolf_beauty", "nightmare_knight", "blood_moon"];
+      const packSpecialsInBoard = PACK_SPECIAL_WOLVES.filter(id =>
+        board.roles.includes(id) || m.players.some(p => p.role === id)
+      );
+      const specialWolfRolesInPlay = WOLF_ROLE_IDS.filter(id => id !== "wolf");
+      const wolfSelectOptions = m.players.map(p =>
+        `<option value="${p.seat}" ${m.selectedSpecialWolfSeat === p.seat ? "selected" : ""}>${p.seat} 號（${ROLE_MAP[p.role]?.name || "未登記"}）</option>`
+      ).join("");
+
+      const actualWolfAfterSwap = getMagicianMappedSeat(rec, rec.wolfKill);
+      const swapWolfCue = rec.wolfKill && actualWolfAfterSwap !== rec.wolfKill
+        ? `<div class="hint-line gold">🪄 魔術師交換生效：狼刀原指 ${rec.wolfKill} 號 → 實際刀口為 <strong>${actualWolfAfterSwap} 號</strong></div>`
+        : "";
+
+      const thumbsUpClause = packSpecialsInBoard.length > 0
+        ? `${packSpecialsInBoard.map(id => ROLE_MAP[id].name).join("、")}請比讚。`
+        : "";
+
+      const packSpecialPickersHtml = packSpecialsInBoard.map(spId => `
+        <div class="target-row">
+          <span class="target-label">登記${ROLE_MAP[spId].name}(比讚)：</span>
+          <div class="num-picker">${roleTagButtons(spId, false)}</div>
+        </div>
+      `).join("");
+
+      addStep(
+        "wolf-step",
+        `🐺 狼人陣營（已登記 ${currentWolvesCount} / ${maxWolves} 隻）`,
+        n === 1
+          ? `<strong>狼人請睜眼，互相確認隊友身分。${thumbsUpClause}今晚你們要殺的玩家是？</strong>（等待狼人統一手勢確認）`
+          : "<strong>狼人請睜眼，今晚你們要殺的玩家是？</strong>（等待狼人確認）",
+        `<div class="target-row">
+          <span class="target-label">登記狼人(${currentWolvesCount}/${maxWolves})：</span>
+          <div class="num-picker">${roleTagButtons("wolf", true)}</div>
+        </div>
+        ${packSpecialPickersHtml}
+        <div class="target-row">
+          <span class="target-label">指定特殊狼：</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <select class="inline-select" aria-label="選擇座號" onchange="setSelectedSpecialWolfSeat(this.value)">
+              ${wolfSelectOptions}
+            </select>
+            <select class="inline-select" aria-label="指定特殊狼身分" onchange="assignSpecialWolf(this.value); this.value='';">
+              <option value="">— 指定為特殊狼 —</option>
+              <option value="wolf">一般狼人</option>
+              ${specialWolfRolesInPlay.map(id => `<option value="${id}">${ROLE_MAP[id].name}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="target-row">
+          <span class="target-label">狼刀目標：</span>
+          <div class="num-picker">${makeSeatButtonsHtml(m, {
+            onClickExpr: s => `setNightAction('wolfKill', ${s})`,
+            isActive: p => rec.wolfKill === p.seat,
+            isDisabled: p => !p.alive,
+            activeClass: "active-kill"
+          })}</div>
+        </div>
+        <div class="hint-line">已登記狼隊（最多 ${maxWolves} 隻）：${wolfSummary}｜${rec.wolfKill ? `今晚刀口：<strong>${rec.wolfKill} 號</strong>` : "目前為空刀"}</div>
+        ${currentWolvesCount >= maxWolves ? `<div class="hint-line good">✓ 本板子 ${maxWolves} 隻狼人已全數登記（如需修改請先點選已登記的狼人取消）。</div>` : ""}
+        ${hasSoloWolf ? `<div class="hint-line gold">⚠️ 本局含石像鬼／機械狼：開局不與一般狼人同時睜眼（待其餘狼人全滅後方接手刀權）。</div>` : ""}
+        ${swapWolfCue}`,
+        "",
+        "<strong>狼人請閉眼。</strong>"
+      );
+
+      // STEP: Wolf Beauty (Every night)
+      if (shouldShowStep("wolf_beauty")) {
+        const deadCue = deadRoleCue("wolf_beauty");
+        const alive = isRoleAlive(m, "wolf_beauty");
+        const prevCharm = n > 1 ? m.nights[n - 1]?.beautyCharm : null;
+        const beautyPlayer = m.players.find(p => p.role === "wolf_beauty");
+        addStep(
+          `wolf-step ${!alive ? "dead-role-step" : ""}`,
+          "💃 狼美人",
+          "<strong>狼美人請睜眼，今晚你要魅惑哪一位玩家？</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記狼美人：</span>
+            <div class="num-picker">${roleTagButtons("wolf_beauty", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">魅惑對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('beautyCharm', ${s})`,
+              isActive: p => rec.beautyCharm === p.seat,
+              isDisabled: p => !p.alive || !alive || prevCharm === p.seat || (beautyPlayer && p.seat === beautyPlayer.seat),
+              activeClass: "active-lover"
+            })}</div>
+          </div>
+          <div class="hint-line">狼美人：${seatLabelForRole("wolf_beauty")}${prevCharm ? `｜上一晚魅惑 ${prevCharm} 號（今晚鎖定）` : ""}｜出局時被魅惑者殉情。</div>`,
+          deadCue,
+          "<strong>狼美人請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Gargoyle (Every night, solo wake)
+      if (shouldShowStep("gargoyle")) {
+        const deadCue = deadRoleCue("gargoyle");
+        const alive = isRoleAlive(m, "gargoyle");
+        const checkedPlayer = rec.gargoyleCheck ? m.players.find(p => p.seat === rec.gargoyleCheck) : null;
+        const otherWolvesAlive = m.players.some(p => isWolfCamp(p.role) && p.role !== "gargoyle" && p.alive);
+        addStep(
+          `wolf-step ${!alive ? "dead-role-step" : ""}`,
+          "🗿 石像鬼（單獨睜眼）",
+          "<strong>石像鬼請睜眼，今晚你要查驗哪一位玩家的確切身分？</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記石像鬼：</span>
+            <div class="num-picker">${roleTagButtons("gargoyle", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">查驗對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('gargoyleCheck', ${s})`,
+              isActive: p => rec.gargoyleCheck === p.seat,
+              isDisabled: p => !p.alive || !alive,
+              activeClass: "active-check"
+            })}</div>
+          </div>
+          <div class="hint-line">石像鬼：${seatLabelForRole("gargoyle")}｜查驗結果：${rec.gargoyleCheck ? `<strong>${rec.gargoyleCheck} 號 → ${ROLE_MAP[checkedPlayer?.role]?.name || "未登記"}</strong>` : "尚未選擇"}</div>
+          ${!otherWolvesAlive && m.players.some(p => p.role === "gargoyle" && p.alive) ? `<div class="hint-line gold">⚠️ 其餘狼隊友已全數出局，今晚石像鬼已取得狼刀權！</div>` : ""}`,
+          deadCue,
+          "（比出對應角色手勢）<strong>石像鬼請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Witch (Every night)
+      if (shouldShowStep("witch")) {
+        const deadCue = deadRoleCue("witch");
+        const alive = isRoleAlive(m, "witch");
+        const actualWolfTarget = getMagicianMappedSeat(rec, rec.wolfKill);
+        const targetPlayer = actualWolfTarget ? m.players.find(p => p.seat === actualWolfTarget) : null;
+        const isSelfHit = Boolean(targetPlayer && targetPlayer.role === "witch");
+        const selfSaveBlocked = isSelfHit && !canWitchSelfSave(m, n);
+        const canUseAntidote = alive && !godSealed && !m.witchAntidoteUsed && Boolean(actualWolfTarget) && !selfSaveBlocked;
+        const canUsePoison = alive && !godSealed && !m.witchPoisonUsed;
+
+        const knifeCue = m.witchAntidoteUsed
+          ? `<span class="tag">解藥已用完：不比刀口（照常唸完防抿聲）</span>`
+          : (actualWolfTarget
+              ? `<span class="tag wolf">今晚比刀口：${actualWolfTarget} 號${isSelfHit ? "（女巫自己！）" : ""}</span>`
+              : `<span class="tag">今晚平安無刀口</span>`);
+
+        addStep(
+          `good-step ${!alive ? "dead-role-step" : ""}`,
+          "🧪 女巫",
+          "<strong>女巫請睜眼。昨晚被殺的玩家是他</strong>（有解藥時指向刀口；解藥已用完則不比刀口）。<strong>你要使用解藥嗎？你要使用毒藥嗎？</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記女巫：</span>
+            <div class="num-picker">${roleTagButtons("witch", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">解藥動作：</span>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <button type="button" class="btn ${rec.witchSave ? "success" : ""}" ${!canUseAntidote ? "disabled" : ""} onclick="setNightAction('witchSave', true)">
+                ${rec.witchSave
+                  ? `✓ 已使用解藥救起 ${actualWolfTarget} 號`
+                  : (m.witchAntidoteUsed ? "解藥已用完" : (selfSaveBlocked ? `禁止自救（${actualWolfTarget} 號為女巫）` : (actualWolfTarget ? `使用解藥救起 ${actualWolfTarget} 號` : "今晚無刀口可救")))}
+              </button>
+              ${rec.witchSave ? `<span class="tag">同晚不可再用毒</span>` : ""}
+            </div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">毒藥對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('witchPoison', ${s})`,
+              isActive: p => rec.witchPoison === p.seat,
+              isDisabled: p => !p.alive || !canUsePoison,
+              activeClass: "active-kill"
+            })}</div>
+          </div>
+          <div class="hint-line">女巫：${seatLabelForRole("witch")}｜解藥：${m.witchAntidoteUsed ? "已用完" : "可用"}｜毒藥：${m.witchPoisonUsed ? "已用完" : "可用"}</div>
+          ${selfSaveBlocked ? `<div class="hint-line warn">⚠️ 依目前房規，女巫本晚不可對自己使用解藥。</div>` : ""}`,
+          `${knifeCue}${deadCue}`,
+          "<strong>女巫請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Seer (Every night)
+      if (shouldShowStep("seer")) {
+        const deadCue = deadRoleCue("seer");
+        const alive = isRoleAlive(m, "seer");
+        const checkRes = rec.seerCheck ? getCheckResult(m, rec, rec.seerCheck) : null;
+        addStep(
+          `good-step ${!alive ? "dead-role-step" : ""}`,
+          "🔮 預言家",
+          "<strong>預言家請睜眼，今晚你要查驗哪一位玩家？</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記預言家：</span>
+            <div class="num-picker">${roleTagButtons("seer", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">查驗對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('seerCheck', ${s})`,
+              isActive: p => rec.seerCheck === p.seat,
+              isDisabled: p => !p.alive || !alive || godSealed,
+              activeClass: "active-check"
+            })}</div>
+          </div>
+          <div class="hint-line ${checkRes ? (checkRes.isWolf ? "warn" : "good") : ""}">
+            預言家：${seatLabelForRole("seer")}｜${checkRes
+              ? `查驗 ${rec.seerCheck} 號${checkRes.swapped ? `（魔術師交換 → 實際查驗 ${checkRes.actualSeat} 號）` : ""}：<strong>${checkRes.gesture} — ${checkRes.label}</strong>`
+              : "尚未選擇查驗號碼"}
+          </div>
+          ${checkRes && checkRes.warning ? `<div class="hint-line warn">${checkRes.warning}</div>` : ""}`,
+          deadCue,
+          "<strong>他的身分是</strong>（依上方查驗結果給出 👍 好人／👎 狼人手勢）。<strong>預言家請閉眼。</strong>"
+        );
+      }
+
+      // STEP: Demon Hunter (Night 2+ hunts; Night 1 optional role tag)
+      if (shouldShowStep("demon_hunter")) {
+        const deadCue = deadRoleCue("demon_hunter");
+        const alive = isRoleAlive(m, "demon_hunter");
+        const dhPlayer = m.players.find(p => p.role === "demon_hunter");
+        if (n === 1) {
+          addStep(
+            "good-step",
+            "🗡️ 獵魔人（第 1 夜確認，第 2 夜起狩獵）",
+            "<strong>獵魔人請睜眼。</strong>",
+            `<div class="target-row">
+              <span class="target-label">登記獵魔人：</span>
+              <div class="num-picker">${roleTagButtons("demon_hunter", false)}</div>
+            </div>
+            <div class="hint-line">獵魔人：${seatLabelForRole("demon_hunter")}。第 2 夜起可每晚狩獵 1 人（中狼則狼死，中好人則自損；免疫女巫毒藥）。</div>`,
+            "",
+            "<strong>獵魔人請閉眼。</strong>"
+          );
+        } else {
+          const huntTarget = rec.demonHunt ? m.players.find(p => p.seat === getMagicianMappedSeat(rec, rec.demonHunt)) : null;
+          addStep(
+            `good-step ${!alive ? "dead-role-step" : ""}`,
+            "🗡️ 獵魔人",
+            "<strong>獵魔人請睜眼，今晚你要狩獵哪一位玩家？</strong>",
+            `<div class="target-row">
+              <span class="target-label">登記獵魔人：</span>
+              <div class="num-picker">${roleTagButtons("demon_hunter", false)}</div>
+            </div>
+            <div class="target-row">
+              <span class="target-label">狩獵對象：</span>
+              <div class="num-picker">${makeSeatButtonsHtml(m, {
+                onClickExpr: s => `setNightAction('demonHunt', ${s})`,
+                isActive: p => rec.demonHunt === p.seat,
+                isDisabled: p => !p.alive || !alive || godSealed || (dhPlayer && p.seat === dhPlayer.seat),
+                activeClass: "active-copper"
+              })}</div>
+            </div>
+            <div class="hint-line">獵魔人：${seatLabelForRole("demon_hunter")}｜${rec.demonHunt
+              ? `狩獵 ${rec.demonHunt} 號（${ROLE_MAP[huntTarget?.role]?.name || "未登記"}）`
+              : "今晚不狩獵"}</div>`,
+            deadCue,
+            "<strong>獵魔人請閉眼。</strong>"
+          );
+        }
+      }
+
+      // STEP: Nightmare Knight reflect check
+      if (shouldShowStep("nightmare_knight")) {
+        const outcomeProbe = computeNightOutcome(m, rec);
+        const seerCheckedNM = rec.seerCheck && m.players.find(p => p.seat === getMagicianMappedSeat(rec, rec.seerCheck))?.role === "nightmare_knight";
+        const seerSeat = m.players.find(p => p.role === "seer" && p.alive)?.seat;
+        const autoSuggestions = [];
+        if (!m.nightmareReflectUsed && seerCheckedNM) autoSuggestions.push(`預言家${seerSeat ? ` (${seerSeat} 號)` : ""}`);
+        if (!m.nightmareReflectUsed && outcomeProbe.poisonAutoReflectHint) autoSuggestions.push(`女巫 (${outcomeProbe.poisonAutoReflectHint} 號)`);
+
+        addStep(
+          "wolf-step",
+          "⚔️ 惡靈騎士反傷確認（無須睜眼）",
+          "（上帝私下核對，無須口播）若今晚有神職對惡靈騎士發動技能，確認是否觸發唯一一次反傷。",
+          `<div class="target-row">
+            <span class="target-label">登記惡靈騎士：</span>
+            <div class="num-picker">${roleTagButtons("nightmare_knight", false)}</div>
+          </div>
+          <div class="target-row">
+            <span class="target-label">反傷出局對象：</span>
+            <div class="num-picker">${makeSeatButtonsHtml(m, {
+              onClickExpr: s => `setNightAction('nightmareReflect', ${s})`,
+              isActive: p => rec.nightmareReflect === p.seat,
+              isDisabled: p => !p.alive || m.nightmareReflectUsed,
+              activeClass: "active-kill"
+            })}</div>
+          </div>
+          <div class="hint-line">惡靈騎士：${seatLabelForRole("nightmare_knight")}｜反傷狀態：${m.nightmareReflectUsed ? "已用完" : "可用"}</div>
+          ${autoSuggestions.length ? `<div class="hint-line warn">⚠️ 偵測到今晚被技能指中，建議確認反傷目標：${autoSuggestions.join(" 或 ")}！</div>` : ""}`
+        );
+      }
+
+      // STEP: Hunter (Night 1 ONLY, preserving user's exact preference)
+      if (n === 1 && shouldShowStep("hunter")) {
+        addStep(
+          "good-step",
+          "🔫 獵人（僅限第 1 夜確認）",
+          "<strong>獵人請睜眼。</strong>",
+          `<div class="target-row">
+            <span class="target-label">登記獵人：</span>
+            <div class="num-picker">${roleTagButtons("hunter", false)}</div>
+          </div>
+          <div class="hint-line">獵人：${seatLabelForRole("hunter")}（僅第 1 夜出現，第 2 夜起自動隱藏）。</div>`,
+          "",
+          "<strong>獵人請閉眼。</strong>"
+        );
+      }
+
+      // Night phase ends cleanly with a confirmation button — dawn script & death reveal appear in Day phase
+      const unregSeats = m.players.filter(p => p.role === "").map(p => `${p.seat} 號`);
+      const nightConfirmDesc = n === 1
+        ? (unregSeats.length > 0
+            ? `確認後，尚未登記的 ${unregSeats.length} 位玩家（${unregSeats.join("、")}）將自動設為「平民」，並進入第 1 天警長競選與白天流程。`
+            : "確認上方登記無誤後，點擊按鈕進入第 1 天警長競選與白天流程。")
+        : "確認上方登記無誤後，點擊按鈕進入白天並顯示「天亮請睜眼」講稿與昨晚刀口。";
+
+      container.innerHTML = `
+        ${cardsHtml.join("")}
+        <div class="night-confirm-bar">
+          <div>
+            <div style="font-weight:800; font-size:0.98rem; color:var(--text-main);">🌙 第 ${n} 夜操作已完成</div>
+            <div style="font-size:0.84rem; color:var(--text-muted);">${nightConfirmDesc}</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn primary" onclick="confirmDawn()">✅ 確認夜晚登記並進入白天</button>
+            <button type="button" class="btn" onclick="switchSubTab('overview')">查看戰局總覽</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDayPhase(m, rec, board, container) {
+      const n = m.currentNight;
+      const alivePlayers = m.players.filter(p => p.alive);
+      const deadList = rec.resolvedDeaths || [];
+
+      const deathAnnouncementText = deadList.length === 0
+        ? "<strong>昨晚是平安夜。</strong>"
+        : `<strong>昨晚死亡的是 ${deadList.map(x => `${x.seat} 號`).join("、")}玩家${deadList.length >= 2 ? "（不分先後）" : ""}。</strong>`;
+
+      const day2DawnLine = deadList.length === 0
+        ? "<strong>天亮了，請大家睜眼。昨晚是平安夜。</strong>"
+        : `<strong>天亮了，請大家睜眼。昨晚死亡的是 ${deadList.map(x => `${x.seat} 號`).join("、")}玩家${deadList.length >= 2 ? "（不分先後）" : ""}。</strong>`;
+
+      const deathDetailHtml = deadList.length === 0
+        ? `<div class="hint-line good">✨ 昨晚結算：平安夜（無人倒牌）</div>`
+        : `<div class="hint-line warn">💀 昨晚刀口／倒牌明細：${deadList.map(x => `${x.seat} 號（${x.reason}）`).join("、")}</div>`;
+
+      const lwHint = deadList.length > 0
+        ? (n === 1 && m.houseRules.firstNightLastWords === "yes"
+            ? "🗣️ 首夜倒牌玩家【有遺言】。"
+            : "🗣️ 本夜倒牌玩家【無遺言】。")
+        : "";
+
+      // Check night death cues (Hunter / Wolf King)
+      const dawnCues = [];
+      deadList.forEach(d => {
+        const p = m.players.find(pl => pl.seat === d.seat);
+        if (!p) return;
+        const poisoned = (d.reason || "").includes("女巫毒藥");
+        const charmed = (d.reason || "").includes("殉情") || (d.reason || "").includes("連帶");
+        if (p.role === "hunter" || p.role === "wolf_king") {
+          const canShoot = !charmed && (!poisoned || m.houseRules.hunterCanShootPoison === "can");
+          dawnCues.push(canShoot
+            ? `🔫 ${ROLE_MAP[p.role].name} ${p.seat} 號昨晚倒牌：【可以開槍】！`
+            : `🔫 ${ROLE_MAP[p.role].name} ${p.seat} 號昨晚倒牌：【不可開槍】（${poisoned ? "中女巫毒藥" : "殉情/連帶"}）。`);
+        }
+      });
+
+      const aliveOptions = alivePlayers.map(p =>
+        `<option value="${p.seat}">${p.seat} 號（${ROLE_MAP[p.role]?.name || "未登記"}${p.idiotRevealed ? "·已翻牌" : ""}）</option>`
+      ).join("");
+
+      const allSeatOptions = m.players.map(p =>
+        `<option value="${p.seat}">${p.seat} 號（${ROLE_MAP[p.role]?.name || "未登記"}${p.alive ? "" : "·已出局"}）</option>`
+      ).join("");
+
+      const hasKnight = board.roles.includes("knight") || m.players.some(p => p.role === "knight");
+      const hasIdiot = board.roles.includes("idiot") || m.players.some(p => p.role === "idiot");
+      const idiotPlayer = m.players.find(p => p.role === "idiot" && p.alive);
+      const aliveWolves = alivePlayers.filter(p => isWolfCamp(p.role) || p.role === "");
+
+      const sheriffPlayer = m.sheriffSeat ? m.players.find(p => p.seat === m.sheriffSeat) : null;
+      const sheriffDead = Boolean(sheriffPlayer && !sheriffPlayer.alive);
+      const sheriffDiedLastNight = sheriffDead && deadList.some(d => d.seat === m.sheriffSeat);
+      const sheriffDiedDuringDay = sheriffDead && !sheriffDiedLastNight;
+
+      const buildSheriffTransferDropdown = (id, titleText) => `
+        <div class="sheriff-transfer-box">
+          <div class="sheriff-transfer-title">${titleText}</div>
+          <div class="day-action-row">
+            <select id="${id}" class="inline-select" aria-label="選擇警徽移交對象或撕毀" onchange="setSheriffSeat(this.value, true)">
+              <option value="">— 請選擇警徽移交對象或撕毀 —</option>
+              ${alivePlayers.map(p => `<option value="${p.seat}">移交警徽給 ${p.seat} 號（${ROLE_MAP[p.role]?.name || "未登記"}）</option>`).join("")}
+              <option value="DESTROY">🔥 撕毀警徽（本局後續無警長）</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      const daySkillsAndBanishHtml = `
+        <div class="day-card">
+          <h3 class="day-card-title">⚡ 白天即時技能事件（選填，可觸發多項）</h3>
+          <div class="day-event-grid">
+            <div class="day-action-box">
+              <strong>🔫 獵人／狼王開槍帶人</strong>
+              <div class="day-action-row">
+                <select id="dayShooterSelect" class="inline-select" style="flex:1 1 115px;" aria-label="開槍者">
+                  <option value="">開槍者（選填）</option>
+                  ${allSeatOptions}
+                </select>
+                <select id="dayShootTargetSelect" class="inline-select" style="flex:1 1 115px;" aria-label="帶走目標">
+                  <option value="">選擇帶走誰</option>
+                  ${aliveOptions}
+                </select>
+              </div>
+              <button type="button" class="btn sm danger" onclick="executeDayShoot()">套用開槍出局</button>
+            </div>
+
+            <div class="day-action-box">
+              <strong>💣 狼人／白狼王自爆</strong>
+              <div class="day-action-row">
+                <select id="dayExplodeWolfSelect" class="inline-select" style="flex:1 1 115px;" aria-label="自爆狼人">
+                  <option value="">選擇自爆狼人</option>
+                  ${aliveWolves.map(p => `<option value="${p.seat}">${p.seat} 號（${ROLE_MAP[p.role]?.name || "未登記"}）</option>`).join("")}
+                </select>
+                <select id="dayExplodeTakeSelect" class="inline-select" style="flex:1 1 115px;" aria-label="白狼王帶人">
+                  <option value="">白狼王帶人（選填）</option>
+                  ${aliveOptions}
+                </select>
+              </div>
+              <button type="button" class="btn sm danger" onclick="executeWolfSelfExplode()">套用自爆（直接入夜）</button>
+            </div>
+
+            ${hasKnight ? `
+            <div class="day-action-box">
+              <strong>⚔️ 騎士白天決鬥 ${m.knightUsed ? "（已使用）" : ""}</strong>
+              <div class="day-action-row">
+                <select id="dayKnightTargetSelect" class="inline-select" style="flex:1 1 140px;" aria-label="騎士決鬥目標" ${m.knightUsed ? "disabled" : ""}>
+                  <option value="">選擇決鬥對象</option>
+                  ${aliveOptions}
+                </select>
+              </div>
+              <button type="button" class="btn sm copper" ${m.knightUsed ? "disabled" : ""} onclick="executeKnightDuel()">執行騎士決鬥</button>
+            </div>` : ""}
+
+            ${hasIdiot ? `
+            <div class="day-action-box">
+              <strong>🤡 白痴公投翻牌免死</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                ${idiotPlayer ? (idiotPlayer.idiotRevealed ? `白痴 ${idiotPlayer.seat} 號已翻牌（無投票權）` : `白痴 ${idiotPlayer.seat} 號尚未翻牌`) : "尚未登記白痴或已出局"}
+              </div>
+              <button type="button" class="btn sm info" ${!idiotPlayer || idiotPlayer.idiotRevealed ? "disabled" : ""} onclick="triggerIdiotReveal()">白痴翻牌免死</button>
+            </div>` : ""}
+          </div>
+        </div>
+
+        <div class="day-card">
+          <h3 class="day-card-title">⚖️ 第 ${n} 天白天公投放逐</h3>
+          <div class="day-action-row">
+            <select id="dayBanishSelect" class="inline-select" aria-label="白天放逐玩家">
+              <option value="">（平安日／無人放逐）</option>
+              ${aliveOptions}
+            </select>
+            <button type="button" class="btn danger" onclick="executeDayBanish()">確認放逐結算</button>
+          </div>
+          ${sheriffDiedDuringDay ? buildSheriffTransferDropdown("daySheriffTransferSelect", `🎖️ 警長 ${m.sheriffSeat} 號已被放逐／出局！請選擇警徽去向：`) : ""}
+          ${rec.dayEvents && rec.dayEvents.length ? `
+            <div style="margin-top:10px; font-size:0.84rem; font-weight:700; color:var(--gold);">本日已記錄事件：</div>
+            <ul class="day-events-log">${rec.dayEvents.map(ev => `<li>${ev}</li>`).join("")}</ul>
+          ` : `<div class="hint-line">尚無白天事件紀錄。放逐完成或狼人自爆後，點下方進入下一夜。</div>`}
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn primary" onclick="proceedToNextNight()">🌙 結束第 ${n} 天，進入第 ${n + 1} 夜</button>
+          <button type="button" class="btn" onclick="undoLastAction()">↩️ 撤銷上一步</button>
+          <button type="button" class="btn" onclick="switchSubTab('overview')">查看戰局復盤</button>
+        </div>
+      `;
+
+      // DAY 1: Sheriff Election FIRST (Stand up -> Dawn open eyes -> Pick Sheriff -> THEN reveal last night's deaths!)
+      if (n === 1) {
+        const day1SheriffCard = `
+          <div class="day-card">
+            <h3 class="day-card-title">🎖️ 第 1 天警長競選（先選警長，再報昨晚刀口）</h3>
+            <div class="script-line" style="margin-bottom:8px;">
+              <span class="script-badge">口播 1</span><strong>現在開始競選警長，要競選警長的玩家請起立。</strong>
+              <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">（請等待所有要競選警長的玩家起立並確認完畢後，再唸下方「天亮了」）</div>
+            </div>
+            <div class="script-line">
+              <span class="script-badge">口播 2</span><strong>天亮了，請大家睜眼。</strong>
+              <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">（進行警上發言與投票；此階段尚未公布昨晚刀口，選出警長後立即公布）</div>
+            </div>
+            <div class="day-action-row">
+              <select id="day1SheriffSelect" class="inline-select" aria-label="選擇警徽給哪位玩家" onchange="setSheriffSeat(this.value, false)">
+                <option value="" ${!rec.day1SheriffDone ? "selected" : ""}>— 請選擇警徽要給哪位玩家 —</option>
+                ${m.players.map(p => `<option value="${p.seat}" ${m.sheriffSeat === p.seat ? "selected" : ""}>警徽給 ${p.seat} 號（${ROLE_MAP[p.role]?.name || "平民"}）${!p.alive ? " · ⚠️昨晚倒牌" : ""}</option>`).join("")}
+                <option value="NONE" ${rec.day1SheriffDone && !m.sheriffSeat && !m.sheriffDestroyed ? "selected" : ""}>🚫 無人上警／流警徽（直接報昨晚刀口）</option>
+                <option value="DESTROY" ${m.sheriffDestroyed ? "selected" : ""}>🔥 撕毀警徽（本局無警長，直接報昨晚刀口）</option>
+              </select>
+              ${rec.day1SheriffDone
+                ? (m.sheriffSeat
+                    ? `<span class="tag ${sheriffDead ? "wolf" : "gold"}">${sheriffDead ? `⚠️ 警長 ${m.sheriffSeat} 號已倒牌` : `現任警長：${m.sheriffSeat} 號`}</span>`
+                    : `<span class="tag">${m.sheriffDestroyed ? "警徽已撕毀" : "流警徽（無警長）"}</span>`)
+                : `<span class="tag copper">尚未選擇警徽歸屬</span>`}
+            </div>
+          </div>
+        `;
+
+        if (!rec.day1SheriffDone) {
+          container.innerHTML = `
+            <div class="day-section">
+              ${day1SheriffCard}
+              <div class="day-card" style="opacity:0.82;">
+                <h3 class="day-card-title">🔒 昨晚刀口待公布</h3>
+                <div class="hint-line">請先完成上方「警長競選」並選擇警徽要給哪位玩家（或流警徽／撕毀警徽），選完後即顯示昨晚刀口口播與後續白天流程。</div>
+                <div class="action-bar" style="margin-top:12px;">
+                  <button type="button" class="btn" onclick="undoLastAction()">↩️ 撤銷上一步（回到第 1 夜）</button>
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const day1DeathCard = `
+          <div class="day-card">
+            <h3 class="day-card-title">📢 第 1 天 — 公布昨晚刀口</h3>
+            <div class="script-line"><span class="script-badge">口播 3</span>${deathAnnouncementText}</div>
+            ${deathDetailHtml}
+            ${lwHint ? `<div class="hint-line">${lwHint}</div>` : ""}
+            ${dawnCues.map(c => `<div class="hint-line warn">${c}</div>`).join("")}
+            ${rec.nightNotes && rec.nightNotes.length ? `<ul class="cue-list">${rec.nightNotes.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
+            ${sheriffDiedLastNight ? buildSheriffTransferDropdown("nightSheriffTransferSelect", `🎖️ 警長 ${m.sheriffSeat} 號昨晚中刀／倒牌！公布刀口後請立即選擇警徽去向：`) : ""}
+          </div>
+        `;
+
+        container.innerHTML = `
+          <div class="day-section">
+            ${day1SheriffCard}
+            ${day1DeathCard}
+            ${daySkillsAndBanishHtml}
+          </div>
+        `;
+        return;
+      }
+
+      // DAY 2+: Dawn & Death Reveal first, read-only Sheriff badge (no election dropdown), transfer dropdown only on death
+      let sheriffStatusCardHtml = "";
+      if (!sheriffDiedLastNight) {
+        const statusContent = m.sheriffSeat
+          ? (sheriffDead
+              ? `<span class="tag wolf">⚠️ 原警長 ${m.sheriffSeat} 號已出局，請於下方選擇警徽去向</span>`
+              : `<span class="tag gold">🎖️ 現任警長：${m.sheriffSeat} 號（${ROLE_MAP[sheriffPlayer?.role]?.name || "平民"}）</span>`)
+          : `<span class="tag">${m.sheriffDestroyed ? "🔥 警徽已撕毀（本局無警長）" : "目前無警長（流警徽）"}</span>`;
+        sheriffStatusCardHtml = `
+          <div class="day-card" style="padding:11px 16px;">
+            <div class="day-action-row" style="justify-content:space-between;">
+              <strong style="font-size:0.92rem;">🎖️ 警長標示</strong>
+              ${statusContent}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="day-section">
+          <div class="day-card">
+            <h3 class="day-card-title">☀️ 第 ${n} 天天亮宣佈與刀口</h3>
+            <div class="script-line"><span class="script-badge">口播</span>${day2DawnLine}</div>
+            ${deathDetailHtml}
+            ${lwHint ? `<div class="hint-line">${lwHint}</div>` : ""}
+            ${dawnCues.map(c => `<div class="hint-line warn">${c}</div>`).join("")}
+            ${rec.nightNotes && rec.nightNotes.length ? `<ul class="cue-list">${rec.nightNotes.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
+            ${sheriffDiedLastNight ? buildSheriffTransferDropdown("nightSheriffTransferSelect", `🎖️ 警長 ${m.sheriffSeat} 號昨晚中刀／倒牌！公布刀口後請立即選擇警徽去向：`) : ""}
+          </div>
+
+          ${sheriffStatusCardHtml}
+          ${daySkillsAndBanishHtml}
+        </div>
+      `;
+    }
+
+    function renderOverviewTab(m) {
+      const alivePlayers = m.players.filter(p => p.alive);
+      const aliveWolves = alivePlayers.filter(p => isWolfCamp(p.role)).length;
+      const aliveGods = alivePlayers.filter(p => ROLE_MAP[p.role]?.camp === "god").length;
+      const aliveVils = alivePlayers.filter(p => ROLE_MAP[p.role]?.camp === "vil").length;
+      const aliveUnreg = alivePlayers.filter(p => p.role === "").length;
+
+      document.getElementById("overviewStats").innerHTML = `
+        存活人數：<strong>${alivePlayers.length} / ${m.playerCount}</strong> 人｜
+        警長：<strong>${m.sheriffSeat ? `${m.sheriffSeat} 號` : (m.sheriffDestroyed ? "已撕毀" : "無")}</strong>｜
+        存活狼人：<strong>${aliveWolves}</strong>｜
+        存活神職：<strong>${aliveGods}</strong>｜
+        存活平民：<strong>${aliveVils}</strong>${aliveUnreg ? `｜未登記：${aliveUnreg}` : ""}
+      `;
+
+      const listEl = document.getElementById("overviewRosterList");
+      listEl.innerHTML = m.players.map(p => {
+        const roleObj = ROLE_MAP[p.role] || ROLE_MAP[""];
+        const campTag = roleObj.camp === "wolf" ? `<span class="tag wolf">狼陣營</span>`
+          : roleObj.camp === "god" ? `<span class="tag god">神職</span>`
+          : roleObj.camp === "vil" ? `<span class="tag vil">平民</span>`
+          : `<span class="tag">未登記</span>`;
+
+        return `
+          <div class="player-card ${p.alive ? "" : "dead"}">
+            <div class="player-top">
+              <span class="seat-badge">${p.seat} 號${m.sheriffSeat === p.seat ? " 🎖️" : ""}</span>
+              <button type="button" class="status-pill ${p.alive ? "alive" : "dead"}" onclick="togglePlayerAlive(${p.seat})">
+                ${p.alive ? "存活" : "出局"}
+              </button>
+            </div>
+            <select class="role-select" aria-label="修改 ${p.seat} 號身分" onchange="setPlayerRole(${p.seat}, this.value)">
+              ${ROLES.map(r => `<option value="${r.id}" ${p.role === r.id ? "selected" : ""}>${r.name}</option>`).join("")}
+            </select>
+            <div class="player-tags">
+              ${campTag}
+              ${p.idiotRevealed ? `<span class="tag gold">🤡 已翻牌無票</span>` : ""}
+              <button type="button" class="tag ${p.lovers ? "lover" : ""}" style="border:none; cursor:pointer;" onclick="togglePlayerLover(${p.seat})">
+                ${p.lovers ? "💘 情侶" : "♡ 設為情侶"}
+              </button>
+            </div>
+            ${!p.alive && p.deathReason ? `<div style="font-size:0.78rem; color:#ff9c9c;">${p.deathReason}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const histEl = document.getElementById("historyContainer");
+      const nightNums = Object.keys(m.nights).map(Number).sort((a, b) => a - b);
+      if (nightNums.length === 0) {
+        histEl.innerHTML = `<div style="color:var(--text-muted);">尚無戰局紀錄。</div>`;
+      } else {
+        histEl.innerHTML = nightNums.map(num => {
+          const rec = m.nights[num];
+          const nightLines = rec.logs && rec.logs.length > 0
+            ? rec.logs
+            : [rec.applied ? "已結算" : "尚未天亮結算"];
+          const dayLines = rec.dayEvents && rec.dayEvents.length > 0 ? rec.dayEvents : [];
+
+          return `
+            <div class="history-night-card">
+              <div class="history-title">
+                <span>第 ${num} 日紀錄（${rec.applied ? (rec.dayCompleted ? "已結束" : "白天進行中") : "夜晚進行中"}）</span>
+                <button type="button" class="btn sm" onclick="jumpToNight(${num})">前往此日</button>
+              </div>
+              <ul class="log-list">
+                ${nightLines.map(l => `<li>${l}</li>`).join("")}
+                ${dayLines.map(l => `<li style="color:#f6ca73;">${l}</li>`).join("")}
+              </ul>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Replay Text
+      const board = getActiveBoard(m);
+      const winRes = evaluateWinCondition(m);
+      const replayLines = [
+        `=== 狼人殺戰局復盤（${m.playerCount} 人局｜${board.name}）===`,
+        `警長：${m.sheriffSeat ? `${m.sheriffSeat} 號` : (m.sheriffDestroyed ? "已撕毀" : "無")}`,
+        winRes.ended ? `勝負結果：${winRes.title}` : "勝負結果：進行中",
+        "",
+        "【玩家身分與最終狀態】",
+        ...m.players.map(p => {
+          const extras = [
+            p.alive ? "存活" : "出局",
+            p.lovers ? "情侶" : null,
+            p.idiotRevealed ? "白痴已翻牌" : null,
+            m.sheriffSeat === p.seat ? "警長" : null
+          ].filter(Boolean).join("、");
+          return `${p.seat} 號：${ROLE_MAP[p.role]?.name || "未登記"}（${extras}）${!p.alive && p.deathReason ? ` — ${p.deathReason}` : ""}`;
+        }),
+        "",
+        "【逐日行動與事件紀錄】",
+        ...nightNums.flatMap(num => {
+          const rec = m.nights[num];
+          const items = [
+            ...(rec.logs && rec.logs.length ? rec.logs : ["尚未天亮結算"]),
+            ...(rec.dayEvents || [])
+          ];
+          return [`--- 第 ${num} 日 ---`, ...items.map(x => `• ${x}`)];
+        })
+      ];
+      document.getElementById("replayTextarea").value = replayLines.join("\n");
+      enhanceAllSelects();
+    }
+
+    /* ============================================================
+       7. ACCESSIBLE PORTAL DROPDOWN SYSTEM (ALL <select> ELEMENTS)
+       ============================================================ */
+    const cselectState = {
+      portal: null,
+      activeSelect: null,
+      activeTrigger: null,
+      focusedIdx: -1,
+      initialized: false
+    };
+
+    function initCustomSelectGlobal() {
+      if (cselectState.initialized) return;
+      if (typeof document.addEventListener !== "function" || typeof window.addEventListener !== "function") return;
+      cselectState.initialized = true;
+
+      const portal = document.createElement("div");
+      portal.id = "cselectPortal";
+      portal.className = "cselect-portal";
+      portal.setAttribute("role", "listbox");
+      document.body.appendChild(portal);
+      cselectState.portal = portal;
+
+      document.addEventListener("click", (e) => {
+        if (!cselectState.activeSelect) return;
+        if (portal.contains(e.target)) return;
+        if (cselectState.activeTrigger && cselectState.activeTrigger.contains(e.target)) return;
+        closeCustomSelect(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!cselectState.activeSelect) return;
+        const opts = Array.from(portal.querySelectorAll(".cselect-option:not(:disabled)"));
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeCustomSelect(true);
+        } else if (e.key === "Tab") {
+          closeCustomSelect(false);
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (opts.length === 0) return;
+          cselectState.focusedIdx = (cselectState.focusedIdx + 1) % opts.length;
+          highlightCustomOption(opts, cselectState.focusedIdx);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (opts.length === 0) return;
+          cselectState.focusedIdx = (cselectState.focusedIdx - 1 + opts.length) % opts.length;
+          highlightCustomOption(opts, cselectState.focusedIdx);
+        } else if (e.key === "Enter" || e.key === " ") {
+          if (cselectState.focusedIdx >= 0 && opts[cselectState.focusedIdx]) {
+            e.preventDefault();
+            opts[cselectState.focusedIdx].click();
+          }
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (cselectState.activeSelect) positionCustomSelectMenu();
+      });
+
+      window.addEventListener("scroll", (e) => {
+        if (!cselectState.activeSelect) return;
+        if (e.target === portal || (e.target && portal.contains(e.target))) return;
+        positionCustomSelectMenu();
+      }, true);
+    }
+
+    function highlightCustomOption(opts, idx) {
+      opts.forEach((el, i) => el.classList.toggle("focused", i === idx));
+      if (opts[idx] && typeof opts[idx].scrollIntoView === "function") {
+        opts[idx].scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function syncCustomSelectTrigger(sel) {
+      const trigger = sel && sel._cselectTrigger;
+      if (!trigger) return;
+      const opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+      const labelEl = trigger.querySelector(".cselect-label");
+      if (labelEl) {
+        labelEl.textContent = opt ? opt.textContent : "";
+      }
+      trigger.disabled = Boolean(sel.disabled);
+      trigger.title = opt ? opt.textContent : "";
+    }
+
+    function closeCustomSelect(restoreFocus = false) {
+      const { portal, activeTrigger } = cselectState;
+      if (portal) {
+        portal.style.display = "none";
+        portal.innerHTML = "";
+      }
+      if (activeTrigger) {
+        activeTrigger.setAttribute("aria-expanded", "false");
+        if (restoreFocus && document.contains(activeTrigger)) {
+          activeTrigger.focus();
+        }
+      }
+      cselectState.activeSelect = null;
+      cselectState.activeTrigger = null;
+      cselectState.focusedIdx = -1;
+    }
+
+    function positionCustomSelectMenu() {
+      const { portal, activeTrigger } = cselectState;
+      if (!portal || !activeTrigger || !document.contains(activeTrigger)) {
+        closeCustomSelect(false);
+        return;
+      }
+      const rect = activeTrigger.getBoundingClientRect();
+      // Close if trigger scrolled completely out of viewport
+      if (rect.bottom < 0 || rect.top > window.innerHeight || rect.width === 0) {
+        closeCustomSelect(false);
+        return;
+      }
+
+      const margin = 8;
+      const isQuick = activeTrigger.classList.contains("cselect-quick");
+      const minW = Math.max(rect.width, isQuick ? 164 : 185);
+      const maxW = Math.min(440, window.innerWidth - margin * 2);
+
+      portal.style.visibility = "hidden";
+      portal.style.display = "block";
+      portal.style.left = "0px";
+      portal.style.top = "0px";
+      portal.style.maxHeight = "320px";
+      portal.style.width = "auto";
+      portal.style.minWidth = `${Math.min(minW, maxW)}px`;
+      portal.style.maxWidth = `${maxW}px`;
+
+      const naturalW = Math.min(maxW, Math.max(minW, portal.scrollWidth + 14));
+      portal.style.width = `${naturalW}px`;
+
+      const left = Math.max(margin, Math.min(rect.left, window.innerWidth - naturalW - margin));
+      portal.style.left = `${left}px`;
+
+      const spaceBelow = window.innerHeight - rect.bottom - margin - 4;
+      const spaceAbove = rect.top - margin - 4;
+      const openBelow = spaceBelow >= 170 || spaceBelow >= spaceAbove;
+
+      const availH = Math.max(110, Math.min(320, openBelow ? spaceBelow : spaceAbove));
+      portal.style.maxHeight = `${availH}px`;
+
+      const actualH = Math.min(portal.scrollHeight + 2, availH);
+      const top = openBelow
+        ? rect.bottom + 4
+        : Math.max(margin, rect.top - actualH - 4);
+      portal.style.top = `${top}px`;
+      portal.style.visibility = "visible";
+    }
+
+    function openCustomSelect(sel, trigger) {
+      initCustomSelectGlobal();
+      if (!cselectState.portal || sel.disabled) return;
+
+      if (cselectState.activeSelect === sel) {
+        closeCustomSelect(false);
+        return;
+      }
+
+      closeCustomSelect(false);
+      cselectState.activeSelect = sel;
+      cselectState.activeTrigger = trigger;
+      trigger.setAttribute("aria-expanded", "true");
+
+      const portal = cselectState.portal;
+      portal.innerHTML = "";
+      let selectedOptEl = null;
+
+      Array.from(sel.options).forEach((opt, idx) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = `cselect-option${idx === sel.selectedIndex ? " selected" : ""}`;
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", idx === sel.selectedIndex ? "true" : "false");
+        item.disabled = Boolean(opt.disabled);
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = opt.textContent;
+        item.appendChild(textSpan);
+
+        if (idx === sel.selectedIndex) {
+          const chk = document.createElement("span");
+          chk.className = "cselect-check";
+          chk.textContent = "✓";
+          item.appendChild(chk);
+          selectedOptEl = item;
+        }
+
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (opt.disabled) return;
+          const prevVal = sel.value;
+          const prevIdx = sel.selectedIndex;
+          sel.selectedIndex = idx;
+          closeCustomSelect(true);
+          syncCustomSelectTrigger(sel);
+          if (sel.value !== prevVal || sel.selectedIndex !== prevIdx) {
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          // Re-sync in case an onchange handler reset or rejected the value (e.g. wolf cap or special-wolf assign)
+          if (document.contains(sel)) {
+            syncCustomSelectTrigger(sel);
+          }
+        });
+
+        portal.appendChild(item);
+      });
+
+      const enabledOpts = Array.from(portal.querySelectorAll(".cselect-option:not(:disabled)"));
+      cselectState.focusedIdx = selectedOptEl ? enabledOpts.indexOf(selectedOptEl) : 0;
+
+      positionCustomSelectMenu();
+      if (selectedOptEl && typeof selectedOptEl.scrollIntoView === "function") {
+        selectedOptEl.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function enhanceSelectElement(sel) {
+      if (!sel || !sel.parentNode) return;
+      if (sel._cselectTrigger && sel._cselectTrigger.parentNode === sel.parentNode) {
+        syncCustomSelectTrigger(sel);
+        return;
+      }
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      const variant = sel.classList.contains("rule-select")
+        ? "cselect-rule"
+        : sel.classList.contains("role-select")
+        ? "cselect-role"
+        : sel.classList.contains("quick-chip-select")
+        ? "cselect-quick"
+        : "cselect-inline";
+      trigger.className = `cselect-trigger ${variant}`;
+      trigger.setAttribute("aria-haspopup", "listbox");
+      trigger.setAttribute("aria-expanded", "false");
+      if (sel.getAttribute("aria-label")) {
+        trigger.setAttribute("aria-label", sel.getAttribute("aria-label"));
+      }
+      if (sel.style && sel.style.flex) {
+        trigger.style.flex = sel.style.flex;
+      }
+
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "cselect-label";
+      trigger.appendChild(labelSpan);
+
+      const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      chevron.setAttribute("class", "cselect-chevron");
+      chevron.setAttribute("viewBox", "0 0 16 16");
+      chevron.setAttribute("fill", "none");
+      chevron.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M4 6l4 4 4-4");
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "1.8");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      chevron.appendChild(path);
+      trigger.appendChild(chevron);
+
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openCustomSelect(sel, trigger);
+      });
+
+      trigger.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (cselectState.activeSelect !== sel) {
+            openCustomSelect(sel, trigger);
+          }
+        }
+      });
+
+      sel.classList.add("cselect-native-hidden");
+      sel.parentNode.insertBefore(trigger, sel.nextSibling);
+      sel._cselectTrigger = trigger;
+
+      // Wire matching <label for="id"> clicks to open the custom trigger smoothly
+      if (sel.id) {
+        const lbl = document.querySelector(`label[for="${sel.id}"]`);
+        if (lbl && !lbl._cselectWired) {
+          lbl._cselectWired = true;
+          lbl.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            trigger.focus();
+            openCustomSelect(sel, trigger);
+          });
+        }
+      }
+
+      syncCustomSelectTrigger(sel);
+    }
+
+    function enhanceAllSelects() {
+      if (typeof document.querySelectorAll !== "function" || typeof document.createElementNS !== "function") return;
+      initCustomSelectGlobal();
+      if (cselectState.activeSelect && !document.contains(cselectState.activeSelect)) {
+        closeCustomSelect(false);
+      }
+      document.querySelectorAll("select").forEach(sel => enhanceSelectElement(sel));
+    }
+
+    async function copyReplayText() {
+      const ta = document.getElementById("replayTextarea");
+      const text = ta.value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast("已複製戰局復盤紀錄！");
+          return;
+        }
+      } catch (e) {}
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("已複製戰局復盤紀錄！");
+      } catch (e) {
+        showToast("自動複製受限，請手動全選複製");
+      }
+    }
+
+    function renderAll() {
+      const m = getMode();
+      document.body.classList.toggle("large-text", appState.largeText);
+      document.getElementById("fontToggleBtn").textContent = appState.largeText ? "Aa 大字體" : "Aa 標準字體";
+
+      document.querySelectorAll(".top-tab").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.mode) === appState.activeMode);
+      });
+      document.querySelectorAll(".sub-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.subtab === appState.activeSubTab);
+      });
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `subtab-${appState.activeSubTab}`);
+      });
+
+      renderWinBanner(m);
+
+      // Only render the active tab (plus overview if replay needs sync) to avoid redundant DOM rebuilds
+      if (appState.activeSubTab === "presets") {
+        renderPresetsTab(m);
+      } else if (appState.activeSubTab === "script") {
+        renderScriptTab(m);
+        renderTimer();
+      } else if (appState.activeSubTab === "overview") {
+        renderOverviewTab(m);
+      }
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
