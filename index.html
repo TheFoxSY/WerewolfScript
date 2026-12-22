@@ -637,6 +637,113 @@
       color: var(--text-secondary);
     }
 
+    /* Standard Rules & Role Skills Guide (Presets Tab) */
+    .std-rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .std-rules-grid { grid-template-columns: 1fr; }
+    }
+
+    .std-rule-box {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .std-rule-box.sheriff-box {
+      border-color: rgba(224, 168, 66, 0.36);
+      background: linear-gradient(180deg, rgba(224, 168, 66, 0.08), var(--bg-raised));
+    }
+
+    .std-rule-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .std-rule-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      line-height: 1.5;
+    }
+
+    .std-rule-list strong { color: var(--text-main); }
+
+    .role-guide-group { margin-top: 16px; }
+    .role-guide-group:first-child { margin-top: 0; }
+
+    .role-guide-group-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .role-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 10px;
+    }
+
+    .role-guide-card {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .role-guide-card.wolf { border-left-color: var(--wolf); }
+    .role-guide-card.god { border-left-color: var(--info); }
+    .role-guide-card.vil { border-left-color: var(--good); }
+    .role-guide-card.in-board {
+      border-color: rgba(224, 168, 66, 0.45);
+      border-left-width: 3px;
+      background: linear-gradient(180deg, rgba(224, 168, 66, 0.06), var(--bg-raised));
+    }
+
+    .role-guide-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .role-guide-name {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .role-guide-timing {
+      font-size: 0.77rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .role-guide-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.52;
+    }
+
     /* Sticky Live HUD (Script Tab) */
     .hud-bar {
       position: sticky;
@@ -772,12 +879,20 @@
     }
 
     .quick-chip.dead {
-      opacity: 0.5;
+      opacity: 0.94;
+      background: rgba(223, 85, 85, 0.22);
+      border-color: rgba(223, 85, 85, 0.62);
     }
 
     .quick-chip.dead .quick-chip-seat {
       text-decoration: line-through;
-      color: var(--wolf);
+      color: #ff9c9c;
+    }
+
+    .quick-chip.dead .cselect-trigger.cselect-quick {
+      background: rgba(223, 85, 85, 0.14);
+      border-color: rgba(223, 85, 85, 0.42);
+      color: #ffd6d6;
     }
 
     .quick-chip-seat {
@@ -959,9 +1074,16 @@
       font-weight: 600;
     }
 
-    .num-btn:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      background: var(--bg-interactive);
+    /* Skip selected numbers: this rule outranks .active-*, so it would hide the selection under the mouse */
+    @media (hover: hover) {
+      .num-btn:hover:not(:disabled):not([class*="active-"]):not(.is-dead) {
+        border-color: var(--border-strong);
+        background: var(--bg-interactive);
+      }
+      .num-btn.is-dead:hover:not(:disabled):not([class*="active-"]) {
+        background: rgba(223, 85, 85, 0.34);
+        border-color: rgba(223, 85, 85, 0.85);
+      }
     }
 
     .num-btn:active:not(:disabled) { transform: scale(0.97); }
@@ -1013,6 +1135,32 @@
       cursor: not-allowed;
     }
     .num-btn:disabled .seat-num { text-decoration: line-through; }
+    /* Selected first, then blocked (e.g. 攝夢人 registered on its own target): keep the selection visible */
+    .num-btn[class*="active-"]:disabled { opacity: 0.75; }
+
+    /* Dead player cells: clearly red so eliminated seats stand out at a glance */
+    .num-btn.is-dead:not([class*="active-"]) {
+      background: rgba(223, 85, 85, 0.24);
+      border-color: rgba(223, 85, 85, 0.65);
+      color: #ffb8b8;
+    }
+    .num-btn.is-dead:not([class*="active-"]) .seat-num {
+      text-decoration: line-through;
+    }
+    .num-btn.is-dead:not([class*="active-"]) .seat-sub {
+      color: #ff8a8a;
+      font-weight: 800;
+    }
+    .num-btn.is-dead:disabled {
+      opacity: 0.84;
+    }
+    .num-btn.is-dead[class*="active-"] {
+      border-color: var(--wolf);
+      box-shadow: inset 0 0 0 1.5px var(--wolf);
+    }
+    .num-btn.is-dead[class*="active-"] .seat-num {
+      text-decoration: line-through;
+    }
 
     .hint-line {
       font-size: 0.84rem;
@@ -1165,8 +1313,15 @@
     }
 
     .player-card.dead {
-      opacity: 0.6;
-      background: #121620;
+      opacity: 0.94;
+      background: rgba(223, 85, 85, 0.16);
+      border-color: rgba(223, 85, 85, 0.56);
+    }
+
+    .player-card.dead .seat-badge {
+      color: #ff9c9c;
+      background: var(--wolf-soft);
+      text-decoration: line-through;
     }
 
     .player-top {
@@ -1269,6 +1424,60 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom In-Page Confirmation Modal (replaces native window.confirm() which iframes/WebViews can silently block) */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(7, 10, 15, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .confirm-overlay.open {
+      display: flex;
+    }
+
+    .confirm-modal {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.68);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .confirm-modal-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .confirm-modal-msg {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .confirm-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
     }
 
     @media (max-width: 640px) {
@@ -1433,6 +1642,29 @@
               <option value="no">首夜倒牌無遺言（僅白天放逐有遺言）</option>
             </select>
           </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleSingleDeathSpeak">
+              <span class="rule-toggle-title">🎖️ 單死時警長發言順序</span>
+              <span class="rule-toggle-desc">僅 1 人死亡時警長可指定的起點（平安夜／雙死固定警左警右）</span>
+            </label>
+            <select id="ruleSingleDeathSpeak" class="rule-select" onchange="updateHouseRule('singleDeathSpeakRule', this.value)">
+              <option value="dead_only">僅限死左／死右（標準規則：由死者左右開始）</option>
+              <option value="sheriff_only">改選警左／警右（單死亦由警長左右開始）</option>
+              <option value="both">死左／死右或警左／警右皆可（警長自由四選一）</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle-item">
+            <label for="ruleDeadOrderSkipSheriff">
+              <span class="rule-toggle-title">🎙️ 死左／死右發言跳過警長</span>
+              <span class="rule-toggle-desc">採死左／死右順序輪到警長時，是否先跳過改由警長最後發言</span>
+            </label>
+            <select id="ruleDeadOrderSkipSheriff" class="rule-select" onchange="updateHouseRule('deadOrderSkipSheriff', this.value)">
+              <option value="skip">跳過警長，最後由警長末置位發言並歸票（標準規則）</option>
+              <option value="no_skip">不跳過警長，依座位順序輪到即發言（全員講完再歸票）</option>
+            </select>
+          </div>
         </div>
 
         <div style="margin-top: 16px;">
@@ -1445,6 +1677,63 @@
             <li><strong>完整白天流程 + 狀態撤銷</strong>：天亮結算與白天投票分離，支援警長競選/移交/撕毀、獵人/狼王開槍、狼人/白狼王自爆、騎士決鬥、白痴翻牌免死，誤操作可隨時「撤銷上一步」。</li>
           </ul>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📖 狼人殺標準規則（含警長標準規則）</h2>
+          <span class="tag gold">可於上方房規客製調整</span>
+        </div>
+        <div class="std-rules-grid">
+          <div class="std-rule-box">
+            <div class="std-rule-title">🌙 一、標準對局流程</div>
+            <ul class="std-rule-list">
+              <li><strong>黑夜階段</strong>：全員閉眼，上帝依序喚醒各職能角色發動技能；第 1 夜確認入晝時，未登記身分的座位自動視為平民。</li>
+              <li><strong>第 1 天先選警長再報刀口</strong>：先讓要競選警長的玩家起立，天亮睜眼後進行警上發言與投票，宣布警長當選後再公布昨晚刀口；第 2 天起天亮直接公布刀口。</li>
+              <li><strong>白天討論與公投放逐</strong>：依警長決定的順序輪流發言，結束後由警長歸票並倒數 3 秒放逐投票，最高票出局；循環至任一陣營獲勝。</li>
+            </ul>
+          </div>
+
+          <div class="std-rule-box sheriff-box">
+            <div class="std-rule-title">🎖️ 二、警長標準規則與發言順序</div>
+            <ul class="std-rule-list">
+              <li><strong>警長特權</strong>：放逐投票計為 <strong>1.5 票</strong>，並擁有<strong>決定白天發言順序權</strong>與<strong>歸票權</strong>。</li>
+              <li><strong>昨晚單死（剛好 1 人死亡）</strong>：標準規則<strong>僅限選擇「死左」或「死右」</strong>（從死者左手邊順時針／右手邊逆時針第一位存活者起），防止警長權力過大任意控場。</li>
+              <li><strong>平安夜（0 死）或雙死／多死（2 人以上）</strong>：改由警長選擇<strong>「警左」或「警右」</strong>（從警長左手邊順時針／右手邊逆時針第一位存活者起；多人死亡不可用死左死右，以免混淆或洩漏先後順序）。</li>
+              <li><strong>死左／死右輪到警長</strong>：標準規則會<strong>先跳過警長</strong>，等其餘存活玩家講完後，最後由警長末置位發言與歸票（上方房規可改為不跳過）。</li>
+              <li><strong>警長倒牌／放逐／無警長</strong>：警長出局時可<strong>移交警徽</strong>給任一存活玩家或<strong>撕毀警徽</strong>（後續無警長）。若單死剛好是警長自己，仍依單死規則走死左／死右；無警長時由上帝依規則決定順序。</li>
+            </ul>
+          </div>
+
+          <div class="std-rule-box">
+            <div class="std-rule-title">🏆 三、勝負條件（屠邊規則）</div>
+            <ul class="std-rule-list">
+              <li><strong>好人陣營勝</strong>：將場上所有狼人陣營（一般狼與所有特殊狼）全部放逐或擊殺出局。</li>
+              <li><strong>狼人陣營勝（屠邊）</strong>：淘汰場上<strong>全部神職</strong>，或淘汰場上<strong>全部平民</strong>（達成其中一邊即勝）。</li>
+              <li><strong>第三方（人狼戀）</strong>：含丘比特且結成一狼一好人情侶時，情侶獨立成第三方，須淘汰其餘所有人才能獨贏。</li>
+            </ul>
+          </div>
+
+          <div class="std-rule-box">
+            <div class="std-rule-title">⚖️ 四、遺言、平票與特殊通則</div>
+            <ul class="std-rule-list">
+              <li><strong>遺言規則</strong>：標準為「第 1 夜倒牌有遺言、第 2 夜起夜晚倒牌無遺言」；白天公投放逐出局皆有遺言（被狼人自爆或騎士決鬥中斷則直接入夜無遺言）。</li>
+              <li><strong>平票處理</strong>：放逐投票最高票平票時，由平票玩家依序 PK 發言並重投；若再次平票則為平安日（無人出局）。</li>
+              <li><strong>同守同救與自救</strong>：標準規則為女巫僅首夜可自救、守衛不可連守同一人、守衛與解藥同時救中同一人會「奶穿」出局、中女巫毒藥不可開槍；以上均可於上方「房規開關」自由調整。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📚 全角色技能一覽（共 19 位角色）</h2>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="tag gold">標註「本局」為目前選定板子角色</span>
+            <button type="button" id="toggleRoleGuideFilterBtn" class="btn sm" onclick="toggleRoleGuideFilter()">只看本局角色</button>
+          </div>
+        </div>
+        <div id="roleSkillsContainer"></div>
       </div>
     </section>
 
@@ -1535,6 +1824,18 @@
     </section>
   </div>
 
+  <div id="appConfirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" onclick="handleConfirmModalBackdrop(event)">
+    <div class="confirm-modal">
+      <h3 id="confirmModalTitle" class="confirm-modal-title">請確認</h3>
+      <p id="confirmModalMsg" class="confirm-modal-msg"></p>
+      <div class="confirm-modal-actions">
+        <button type="button" id="confirmModalCancelBtn" class="btn sm" onclick="closeConfirmModal(true)">取消</button>
+        <button type="button" id="confirmModalAltBtn" class="btn sm danger" style="display:none;" onclick="altConfirmModal()"></button>
+        <button type="button" id="confirmModalOkBtn" class="btn sm primary" onclick="acceptConfirmModal()">確定</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="alert"></div>
 
   <script>
@@ -1566,6 +1867,85 @@
 
     const ROLE_MAP = Object.fromEntries(ROLES.map(r => [r.id, r]));
     const WOLF_ROLE_IDS = ROLES.filter(r => r.camp === "wolf").map(r => r.id);
+
+    const ROLE_SKILLS = {
+      wolf: {
+        timing: "每夜與狼隊行動｜白天可自爆",
+        desc: "每晚與狼隊友共同睜眼討論並選擇襲擊一名玩家（亦可空刀）。白天發言階段可隨時主動翻牌自爆出局，立即結束白天直接入夜（無遺言）。"
+      },
+      wolf_king: {
+        timing: "每夜隨狼隊（首夜比讚）｜出局開槍",
+        desc: "與狼隊共同睜眼刀人。非中女巫毒藥且非殉情／連帶而出局時（含白天放逐或夜晚倒牌），可發動技能開槍帶走場上任一名存活玩家（中女巫毒藥能否開槍依房規）。"
+      },
+      white_wolf_king: {
+        timing: "每夜隨狼隊（首夜比讚）｜白天自爆帶人",
+        desc: "與狼隊共同睜眼刀人。白天發言階段可發動主動自爆，除立即中止白天直接入夜外，還能額外帶走場上任一名玩家出局；若遭白天放逐或夜間出局則無法開槍帶人。"
+      },
+      wolf_beauty: {
+        timing: "每夜隨狼隊＋單獨睜眼魅惑",
+        desc: "與狼隊討論刀口後單獨睜眼，每晚可魅惑一名其他玩家（不可自魅、不可連續兩晚魅惑同一人）。狼美人出局時，當晚被魅惑者會立即殉情出局；狼美人不可自爆。"
+      },
+      nightmare_knight: {
+        timing: "每夜隨狼隊（首夜比讚）｜免疫夜傷與一次反傷",
+        desc: "與狼隊共同睜眼刀人，免疫夜間傷害（女巫毒藥、獵魔人狩獵）且不可自爆。擁有全局唯一一次反傷：若夜晚遭神職技能指定（預言家查驗或女巫毒藥），將反傷該神職出局。"
+      },
+      gargoyle: {
+        timing: "每夜單獨睜眼查驗｜獨狼",
+        desc: "開局不與一般狼人相認也不參與集體刀人，每晚單獨睜眼可查驗一名玩家的確切職業身分；待其餘所有狼隊友出局後，方接手狼刀權。"
+      },
+      mech_wolf: {
+        timing: "首夜單獨睜眼學習技能｜獨狼",
+        desc: "開局不與一般狼人相認，預言家查驗通常顯示為好人（依板規）。第 1 夜單獨睜眼選擇學習一名玩家的職業技能並獲得其效果；待其餘狼人全滅後接手狼刀權。"
+      },
+      blood_moon: {
+        timing: "每夜隨狼隊（首夜比讚）｜放逐封印神職",
+        desc: "與狼隊共同睜眼刀人，首夜預言家查驗為狼人、第 2 夜起查驗顯示為好人（依板規）。若於白天被公投放逐出局，當晚將觸發「血月降臨」，封印所有神職的夜間技能一晚。"
+      },
+      seer: {
+        timing: "每夜行動",
+        desc: "每晚睜眼選擇查驗一名存活玩家的陣營，上帝給出 👍 好人 或 👎 狼人 手勢（不區分神職與平民；血月使徒次夜、機械狼等依板規判定）。"
+      },
+      witch: {
+        timing: "每夜行動｜解藥與毒藥各一次",
+        desc: "擁有一瓶解藥與一瓶毒藥（全局各限一次，同晚不可並用）。有解藥時上帝會比出今晚狼刀目標，可選擇救起（能否自救依房規）；毒藥可毒殺任一名玩家，中毒者標準規則不可開槍（獵魔人、惡靈騎士免疫毒藥但仍會消耗毒藥）。"
+      },
+      hunter: {
+        timing: "僅首夜確認身分｜出局開槍",
+        desc: "第 1 夜睜眼讓上帝確認身分（第 2 夜起無須睜眼）。白天被放逐或夜晚倒牌時，若非中女巫毒藥且非殉情／連帶，可翻牌開槍帶走場上任一名存活玩家（中毒能否開槍依房規）。"
+      },
+      guard: {
+        timing: "每夜行動",
+        desc: "每晚睜眼可守護一名存活玩家（可自守），抵擋當晚狼人襲擊；標準規則禁止連續兩晚守護同一人，且同時被女巫解藥救起會觸發「同守同救奶穿」出局（可於房規調整）。無法防禦女巫毒藥。"
+      },
+      idiot: {
+        timing: "無夜間行動｜白天公投免死一次",
+        desc: "白天遭放逐投票投出時，可翻牌展示白痴身分免疫本次放逐並繼續留場發言，但此後失去投票權與放逐資格（全局限一次；夜間遭狼刀或毒殺仍會正常出局）。"
+      },
+      knight: {
+        timing: "白天發言階段發動｜全局一次",
+        desc: "白天發言階段隨時可翻牌指定一名存活玩家決鬥：若對方為狼人陣營，該狼人立即出局並直接進入黑夜；若對方為好人，則騎士以死謝罪出局、白天繼續進行。"
+      },
+      dreamer: {
+        timing: "每夜行動",
+        desc: "每晚睜眼選擇一名其他玩家（不可自攝）進行攝夢。標準規則下被攝者當晚免疫所有夜間傷害，但連續兩晚攝夢同一人會觸發「夢死」出局，且攝夢人出局時被攝者會連帶出局（房規可改為禁連攝、攝中狼出局模式）。"
+      },
+      magician: {
+        timing: "每夜最先行動（或全局一次）",
+        desc: "在狼人與神職行動前先睜眼，指定交換兩名玩家的號碼牌，當晚所有指向這兩人的技能（狼刀、守護、解藥、毒藥、查驗、狩獵等）皆互換生效。交換次數可於房規設為全局一次或每晚不重複對象。"
+      },
+      demon_hunter: {
+        timing: "首夜確認｜第 2 夜起每夜狩獵",
+        desc: "第 1 夜確認身分，第 2 夜起每晚可狩獵一名其他玩家（不可自獵）：狩獵到狼人陣營則該狼人出局（惡靈騎士免疫夜傷）；誤獵好人則獵魔人自損出局。獵魔人免疫女巫毒藥。"
+      },
+      cupid: {
+        timing: "僅第 1 夜行動",
+        desc: "第 1 夜睜眼指定兩名玩家（可包含自己）結為情侶，接著由情侶睜眼相認。任一方出局時另一方無論日夜皆立即殉情；若為「人狼戀」則獨立成為第三方陣營，需淘汰其餘所有玩家才可獲勝。"
+      },
+      villager: {
+        timing: "無夜間行動",
+        desc: "無特殊技能的好人陣營角色；第 1 夜確認入晝時，所有未登記特殊身分的座位將自動歸為平民。透過白天傾聽發言、盤邏輯與放逐投票找出狼人，阻止狼人達成屠邊。"
+      }
+    };
 
     const PRESETS = {
       10: [
@@ -1707,7 +2087,9 @@
       hunterCanShootPoison: "cannot",
       dreamerRule: "standard_immune_consec_die",
       magicianRule: "once_per_game",
-      firstNightLastWords: "yes"
+      firstNightLastWords: "yes",
+      singleDeathSpeakRule: "dead_only",
+      deadOrderSkipSheriff: "skip"
     };
 
     /* ============================================================
@@ -1731,6 +2113,7 @@
         players: Array.from({ length: count }, (_, idx) => ({
           seat: idx + 1,
           role: "",
+          prevRole: "", // role held before the current one, see releaseRole()
           alive: true,
           deathReason: "",
           lovers: false,
@@ -1772,6 +2155,7 @@
         dayEvents: [],
         banishedSeat: null,
         day1SheriffDone: false,
+        day1ElectedSheriff: null,
         dayCompleted: false
       };
     }
@@ -1781,6 +2165,7 @@
       activeSubTab: "presets",
       largeText: false,
       customBoardOpen: false,
+      roleGuideBoardOnly: false,
       modes: {
         10: createInitialModeState(10),
         12: createInitialModeState(12)
@@ -1803,6 +2188,7 @@
         merged.players = merged.players.map((p, idx) => ({
           seat: idx + 1,
           role: typeof p.role === "string" ? p.role : "",
+          prevRole: typeof p.prevRole === "string" ? p.prevRole : "",
           alive: p.alive !== false,
           deathReason: p.deathReason || "",
           lovers: Boolean(p.lovers),
@@ -1831,6 +2217,7 @@
           activeSubTab: ["presets", "script", "overview"].includes(parsed.activeSubTab) ? parsed.activeSubTab : "presets",
           largeText: Boolean(parsed.largeText),
           customBoardOpen: false,
+          roleGuideBoardOnly: false,
           modes: {
             10: hydrateMode(10, parsed.modes[10]),
             12: hydrateMode(12, parsed.modes[12])
@@ -2453,19 +2840,119 @@
       showToast("已套用自訂板子配置");
     }
 
-    function applyPresetToRoster() {
-      const m = getMode();
-      const board = getActiveBoard(m);
-      if (m.players.some(p => p.role !== "") && !confirm("確定要依板子順序覆蓋目前的身分登記嗎？")) {
+    /* Custom in-page confirmation modal (avoids native window.confirm() being silently blocked in iframes/WebViews/Safari) */
+    const confirmModalState = {
+      onConfirm: null,
+      onAlt: null,
+      prevFocus: null,
+      keyWired: false
+    };
+
+    function closeConfirmModal(restoreFocus = true) {
+      const overlay = document.getElementById("appConfirmOverlay");
+      if (overlay && overlay.classList) overlay.classList.remove("open");
+      confirmModalState.onConfirm = null;
+      confirmModalState.onAlt = null;
+      if (restoreFocus && confirmModalState.prevFocus && typeof confirmModalState.prevFocus.focus === "function" && typeof document.contains === "function" && document.contains(confirmModalState.prevFocus)) {
+        confirmModalState.prevFocus.focus();
+      }
+      confirmModalState.prevFocus = null;
+    }
+
+    function openConfirmModal(opts) {
+      const overlay = document.getElementById("appConfirmOverlay");
+      // Fallback for non-interactive mock environments (e.g. headless JS unit tests without addEventListener)
+      if (!overlay || typeof document.addEventListener !== "function") {
+        if (typeof confirm === "function") {
+          const ok = confirm(opts.message || opts.title || "");
+          if (ok && opts.onConfirm) opts.onConfirm();
+          else if (!ok && opts.onAlt) opts.onAlt();
+        } else if (opts.onConfirm) {
+          opts.onConfirm();
+        }
         return;
       }
-      pushUndoSnapshot(m, "依板子預填身分");
-      m.players.forEach((p, i) => {
-        p.role = board.roles[i] || "villager";
-      });
-      saveState();
-      renderAll();
-      showToast(`已依序預填「${board.name}」至 1~${m.playerCount} 號`);
+
+      closeCustomSelect(false);
+      confirmModalState.prevFocus = document.activeElement;
+      confirmModalState.onConfirm = opts.onConfirm || null;
+      confirmModalState.onAlt = opts.onAlt || null;
+
+      document.getElementById("confirmModalTitle").textContent = opts.title || "請確認";
+      document.getElementById("confirmModalMsg").textContent = opts.message || "";
+
+      const okBtn = document.getElementById("confirmModalOkBtn");
+      okBtn.textContent = opts.confirmText || "確定";
+      okBtn.className = `btn sm ${opts.confirmClass || "primary"}`;
+
+      const altBtn = document.getElementById("confirmModalAltBtn");
+      if (opts.altText && opts.onAlt) {
+        altBtn.textContent = opts.altText;
+        altBtn.className = `btn sm ${opts.altClass || "danger"}`;
+        altBtn.style.display = "inline-flex";
+      } else {
+        altBtn.style.display = "none";
+      }
+
+      document.getElementById("confirmModalCancelBtn").textContent = opts.cancelText || "取消";
+      overlay.classList.add("open");
+
+      if (!confirmModalState.keyWired) {
+        confirmModalState.keyWired = true;
+        document.addEventListener("keydown", (e) => {
+          const ov = document.getElementById("appConfirmOverlay");
+          if (!ov || !ov.classList.contains("open")) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeConfirmModal(true);
+          }
+        });
+      }
+      if (typeof okBtn.focus === "function") okBtn.focus();
+    }
+
+    function handleConfirmModalBackdrop(e) {
+      if (e.target && e.target.id === "appConfirmOverlay") {
+        closeConfirmModal(true);
+      }
+    }
+
+    function acceptConfirmModal() {
+      const fn = confirmModalState.onConfirm;
+      closeConfirmModal(false);
+      if (fn) fn();
+    }
+
+    function altConfirmModal() {
+      const fn = confirmModalState.onAlt;
+      closeConfirmModal(false);
+      if (fn) fn();
+    }
+
+    function applyPresetToRoster(skipConfirm = false) {
+      const m = getMode();
+      const board = getActiveBoard(m);
+      const run = () => {
+        pushUndoSnapshot(m, "依板子預填身分");
+        m.players.forEach((p, i) => {
+          p.role = board.roles[i] || "villager";
+          p.prevRole = isWolfCamp(p.role) ? "wolf" : "";
+        });
+        saveState();
+        renderAll();
+        showToast(`已依序預填「${board.name}」至 1~${m.playerCount} 號`);
+      };
+      if (!skipConfirm && m.players.some(p => p.role !== "")) {
+        openConfirmModal({
+          title: "依板子預填身分",
+          message: "確定要依板子順序覆蓋目前的身分登記嗎？",
+          confirmText: "確認覆蓋",
+          confirmClass: "primary",
+          onConfirm: run
+        });
+        return;
+      }
+      run();
     }
 
     function fillRemainingVillagers() {
@@ -2482,18 +2969,31 @@
       showToast(`已將其餘 ${emptyPlayers.length} 位未登記玩家補為「平民」`);
     }
 
-    function clearAllAssignments() {
+    function clearAllAssignments(skipConfirm = false) {
       const m = getMode();
-      if (!confirm("確定要清空所有玩家的身分登記與情侶標記？（夜晚紀錄保留）")) return;
-      pushUndoSnapshot(m, "清空身分登記");
-      m.players.forEach(p => {
-        p.role = "";
-        p.lovers = false;
-        p.idiotRevealed = false;
-      });
-      saveState();
-      renderAll();
-      showToast("已清空所有身分登記");
+      const run = () => {
+        pushUndoSnapshot(m, "清空身分登記");
+        m.players.forEach(p => {
+          p.role = "";
+          p.prevRole = "";
+          p.lovers = false;
+          p.idiotRevealed = false;
+        });
+        saveState();
+        renderAll();
+        showToast("已清空所有身分登記");
+      };
+      if (!skipConfirm) {
+        openConfirmModal({
+          title: "清空身分登記",
+          message: "確定要清空所有玩家的身分登記與情侶標記？（夜晚紀錄保留）",
+          confirmText: "確認清空",
+          confirmClass: "danger",
+          onConfirm: run
+        });
+        return;
+      }
+      run();
     }
 
     function updateHouseRule(key, val) {
@@ -2518,8 +3018,33 @@
       renderScriptTab(m);
     }
 
+    function toggleRoleGuideFilter() {
+      appState.roleGuideBoardOnly = !appState.roleGuideBoardOnly;
+      renderPresetsTab(getMode());
+    }
+
     function getBoardMaxWolves(m = getMode()) {
       return countCampRoles(getActiveBoard(m).roles).wolf;
+    }
+
+    function assignRole(p, roleId) {
+      if (p.role === roleId) return;
+      p.prevRole = p.role;
+      p.role = roleId;
+    }
+
+    // Takes a role off a seat and gives the seat its previous role back if that is still free.
+    // Just clearing it would drop seat 1 from the wolves when 狼王 is corrected from 1 to 2,
+    // and night 1 would then turn seat 1 into 平民.
+    // incomingWolves: wolves the current click is about to add, so the board's wolf limit still holds.
+    function releaseRole(m, p, incomingWolves = 0) {
+      const prev = p.prevRole;
+      p.role = "";
+      p.prevRole = "";
+      const otherWolves = m.players.filter(pl => isWolfCamp(pl.role)).length + incomingWolves;
+      const wolvesFull = isWolfCamp(prev) && otherWolves >= getBoardMaxWolves(m);
+      const taken = prev !== "wolf" && prev !== "villager" && m.players.some(pl => pl.role === prev);
+      if (!wolvesFull && !taken) p.role = prev;
     }
 
     function setPlayerRole(seat, roleId) {
@@ -2533,7 +3058,7 @@
         showToast(`本板子最多只能登記 ${maxWolves} 隻狼人（目前已達上限）`);
         return;
       }
-      p.role = roleId;
+      assignRole(p, roleId);
       if (roleId !== "idiot") p.idiotRevealed = false;
       saveState();
       renderAll();
@@ -2577,34 +3102,35 @@
       if (!p) return;
       const maxWolves = getBoardMaxWolves(m);
       const currentWolves = m.players.filter(pl => isWolfCamp(pl.role)).length;
+      const restoredNote = pl => pl.role ? `，恢復為「${ROLE_MAP[pl.role].name}」` : "";
 
       if (allowMultiple) {
         if (roleId === "wolf" && isWolfCamp(p.role)) {
-          p.role = "";
-          showToast(`已取消 ${seat} 號的狼人陣營登記`);
+          if (isWolfCamp(p.prevRole)) p.prevRole = ""; // un-picked here means not a wolf at all
+          releaseRole(m, p);
+          showToast(`已取消 ${seat} 號的狼人陣營登記${restoredNote(p)}`);
         } else {
           if (isWolfCamp(roleId) && !isWolfCamp(p.role) && currentWolves >= maxWolves) {
             showToast(`本板子最多只能選擇 ${maxWolves} 隻狼人（目前已達上限）`);
             return;
           }
-          p.role = roleId;
+          assignRole(p, roleId);
           m.selectedSpecialWolfSeat = seat;
           showToast(`已登記 ${seat} 號為「${ROLE_MAP[roleId].name}」`);
         }
       } else {
         if (p.role === roleId) {
-          p.role = "";
-          showToast(`已取消 ${seat} 號的「${ROLE_MAP[roleId].name}」登記`);
+          releaseRole(m, p);
+          showToast(`已取消 ${seat} 號的「${ROLE_MAP[roleId].name}」登記${restoredNote(p)}`);
         } else {
-          const alreadyHasThisRole = m.players.some(pl => pl.role === roleId);
-          if (isWolfCamp(roleId) && !isWolfCamp(p.role) && !alreadyHasThisRole && currentWolves >= maxWolves) {
+          const holders = m.players.filter(pl => pl.role === roleId);
+          const addsWolf = isWolfCamp(roleId) && !isWolfCamp(p.role);
+          if (addsWolf && holders.length === 0 && currentWolves >= maxWolves) {
             showToast(`本板子最多只能登記 ${maxWolves} 隻狼人（請先取消一位狼人或改點選現有狼人座號）`);
             return;
           }
-          m.players.forEach(pl => {
-            if (pl.role === roleId) pl.role = "";
-          });
-          p.role = roleId;
+          holders.forEach(pl => releaseRole(m, pl, addsWolf ? 1 : 0));
+          assignRole(p, roleId);
           showToast(`已登記 ${seat} 號為「${ROLE_MAP[roleId].name}」`);
         }
       }
@@ -2637,7 +3163,7 @@
           if (pl.role === roleId && pl.seat !== seat) pl.role = "wolf";
         });
       }
-      p.role = roleId;
+      assignRole(p, roleId);
       saveState();
       renderAll();
       showToast(`已指定 ${seat} 號為「${ROLE_MAP[roleId].name}」`);
@@ -2654,18 +3180,30 @@
       renderAll();
     }
 
-    function resetCurrentNight() {
+    function resetCurrentNight(skipConfirm = false) {
       const m = getMode();
       const rec = getNightRec(m.currentNight, m);
       if (rec.applied) {
         showToast("本晚已結算套用，請點上方「↩️ 撤銷」回到結算前");
         return;
       }
-      if (!confirm(`確定要清除第 ${m.currentNight} 夜的所有選擇？`)) return;
-      m.nights[m.currentNight] = getEmptyNightRecord(m.currentNight);
-      saveState();
-      renderAll();
-      showToast(`已清除第 ${m.currentNight} 夜選擇`);
+      const run = () => {
+        m.nights[m.currentNight] = getEmptyNightRecord(m.currentNight);
+        saveState();
+        renderAll();
+        showToast(`已清除第 ${m.currentNight} 夜選擇`);
+      };
+      if (!skipConfirm) {
+        openConfirmModal({
+          title: `清除第 ${m.currentNight} 夜選擇`,
+          message: `確定要清除第 ${m.currentNight} 夜的所有選擇？`,
+          confirmText: "確認清除",
+          confirmClass: "danger",
+          onConfirm: run
+        });
+        return;
+      }
+      run();
     }
 
     function setMagicianSwapSeat(seat) {
@@ -2910,7 +3448,10 @@
         pushUndoSnapshot(m, "無人上警／流警徽");
         m.sheriffSeat = null;
         m.sheriffDestroyed = false;
-        if (m.currentNight === 1) rec.day1SheriffDone = true;
+        if (m.currentNight === 1 && !isTransfer) {
+          rec.day1SheriffDone = true;
+          rec.day1ElectedSheriff = null;
+        }
         rec.dayEvents.push("🎖️ 第 1 天警長競選：無人上警／流警徽");
         saveState();
         renderAll();
@@ -2922,7 +3463,10 @@
         const prevSeat = m.sheriffSeat;
         m.sheriffSeat = null;
         m.sheriffDestroyed = true;
-        if (m.currentNight === 1) rec.day1SheriffDone = true;
+        if (m.currentNight === 1 && !isTransfer) {
+          rec.day1SheriffDone = true;
+          rec.day1ElectedSheriff = null;
+        }
         rec.dayEvents.push(prevSeat ? `🎖️ 原警長 ${prevSeat} 號撕毀警徽（本局後續無警長）` : "🎖️ 警徽已撕毀（本局後續無警長）");
         saveState();
         renderAll();
@@ -2937,6 +3481,7 @@
       m.sheriffDestroyed = false;
       if (m.currentNight === 1 && !isTransfer) {
         rec.day1SheriffDone = true;
+        rec.day1ElectedSheriff = seat;
       }
       rec.dayEvents.push(isTransfer
         ? `🎖️ 原警長 ${prevSeat} 號將警徽移交給：${seat} 號`
@@ -3070,30 +3615,41 @@
       const target = m.players.find(p => p.seat === seat && p.alive);
       if (!target) return;
 
-      if (target.role === "idiot" && !target.idiotRevealed) {
-        if (confirm(`${seat} 號是尚未翻牌的「白痴」，要改為【白痴翻牌免死】嗎？\n（按「確定」翻牌免死；按「取消」強制放逐）`)) {
-          triggerIdiotReveal();
-          return;
+      const applyBanish = () => {
+        pushUndoSnapshot(m, `白天放逐 ${seat} 號`);
+        rec.banishedSeat = seat;
+        const died = applyDayDeathsWithChains(m, seat, `第 ${m.currentNight} 天：白天公投放逐出局`);
+        rec.dayEvents.push(`⚖️ 白天放逐：${died.map(d => `${d.seat} 號`).join("、")}出局`);
+
+        if (target.role === "blood_moon") {
+          m.bloodMoonSealNight = m.currentNight + 1;
+          rec.dayEvents.push(`🩸 血月使徒 ${seat} 號被放逐！第 ${m.currentNight + 1} 夜所有神職技能將被封印。`);
+          showToast(`血月使徒被放逐！下一夜神職技能將被封印`);
+        } else if (target.role === "hunter" || target.role === "wolf_king") {
+          showToast(`${seat} 號（${ROLE_MAP[target.role].name}）被放逐！可於上方「開槍帶人」記錄帶走目標`);
+        } else {
+          showToast(`已放逐 ${died.map(d => `${d.seat} 號`).join("、")}`);
         }
+
+        saveState();
+        renderAll();
+      };
+
+      if (target.role === "idiot" && !target.idiotRevealed) {
+        openConfirmModal({
+          title: `🤡 ${seat} 號為尚未翻牌的白痴`,
+          message: `${seat} 號是尚未翻牌的「白痴」，請選擇要翻牌免死或強制放逐出局：`,
+          confirmText: "🤡 翻牌免死",
+          confirmClass: "info",
+          altText: "⚖️ 強制放逐",
+          altClass: "danger",
+          onConfirm: () => triggerIdiotReveal(),
+          onAlt: applyBanish
+        });
+        return;
       }
 
-      pushUndoSnapshot(m, `白天放逐 ${seat} 號`);
-      rec.banishedSeat = seat;
-      const died = applyDayDeathsWithChains(m, seat, `第 ${m.currentNight} 天：白天公投放逐出局`);
-      rec.dayEvents.push(`⚖️ 白天放逐：${died.map(d => `${d.seat} 號`).join("、")}出局`);
-
-      if (target.role === "blood_moon") {
-        m.bloodMoonSealNight = m.currentNight + 1;
-        rec.dayEvents.push(`🩸 血月使徒 ${seat} 號被放逐！第 ${m.currentNight + 1} 夜所有神職技能將被封印。`);
-        showToast(`血月使徒被放逐！下一夜神職技能將被封印`);
-      } else if (target.role === "hunter" || target.role === "wolf_king") {
-        showToast(`${seat} 號（${ROLE_MAP[target.role].name}）被放逐！可於上方「開槍帶人」記錄帶走目標`);
-      } else {
-        showToast(`已放逐 ${died.map(d => `${d.seat} 號`).join("、")}`);
-      }
-
-      saveState();
-      renderAll();
+      applyBanish();
     }
 
     function proceedToNextNight() {
@@ -3110,22 +3666,44 @@
       showToast(`已進入第 ${m.currentNight} 夜`);
     }
 
-    function startNextGame() {
+    function startNextGame(skipConfirm = false) {
       const m = getMode();
-      const hasProgress = m.currentNight > 1 || m.phase === "day" || m.players.some(p => p.role !== "" || !p.alive);
-      if (hasProgress && !confirm("確定要結束目前戰局並開啟下一局嗎？\n（會保留目前板子與房規，所有玩家回復為「未登記」與存活狀態）")) {
+      const n1 = m.nights && m.nights[1];
+      const hasNightAction = Boolean(n1 && (
+        n1.wolfKill || n1.guardProtect || n1.witchSave || n1.witchPoison ||
+        n1.seerCheck || n1.dreamerTarget || n1.beautyCharm || n1.gargoyleCheck ||
+        n1.mechLearn || n1.demonHunt || n1.nightmareReflect ||
+        (Array.isArray(n1.magicianSwap) && (n1.magicianSwap[0] || n1.magicianSwap[1]))
+      ));
+      const hasProgress = m.currentNight > 1 || m.phase === "day" || Boolean(m.sheriffSeat) || m.sheriffDestroyed ||
+        hasNightAction || m.players.some(p => p.role !== "" || !p.alive || p.lovers);
+
+      const run = () => {
+        closeCustomSelect(false);
+        stopTimerInterval();
+        const next = createInitialModeState(m.playerCount);
+        next.presetId = m.presetId;
+        next.customRoles = m.customRoles ? [...m.customRoles] : null;
+        next.houseRules = { ...m.houseRules };
+        appState.modes[m.playerCount] = next;
+        appState.activeSubTab = "script";
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast("已開啟新一局！座位身分已重設為「未登記」");
+      };
+
+      if (!skipConfirm && hasProgress) {
+        openConfirmModal({
+          title: "🔄 開啟下一局",
+          message: "確定要結束目前戰局並開啟下一局嗎？\n（會保留目前板子與房規，所有玩家回復為「未登記」與存活狀態）",
+          confirmText: "確認開啟下一局",
+          confirmClass: "danger",
+          onConfirm: run
+        });
         return;
       }
-      const next = createInitialModeState(m.playerCount);
-      next.presetId = m.presetId;
-      next.customRoles = m.customRoles ? [...m.customRoles] : null;
-      next.houseRules = { ...m.houseRules };
-      appState.modes[m.playerCount] = next;
-      appState.activeSubTab = "script";
-      saveState();
-      renderAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast("已開啟新一局！座位身分已重設為「未登記」");
+      run();
     }
 
     function jumpToNight(num) {
@@ -3346,7 +3924,75 @@
       document.getElementById("ruleDreamerMode").value = m.houseRules.dreamerRule;
       document.getElementById("ruleMagicianMode").value = m.houseRules.magicianRule;
       document.getElementById("ruleFirstNightLW").value = m.houseRules.firstNightLastWords;
+      document.getElementById("ruleSingleDeathSpeak").value = m.houseRules.singleDeathSpeakRule;
+      document.getElementById("ruleDeadOrderSkipSheriff").value = m.houseRules.deadOrderSkipSheriff;
+
+      // Render complete Role Skills encyclopedia (highlights roles present in current board)
+      const boardRoleCounts = {};
+      board.roles.forEach(id => { boardRoleCounts[id] = (boardRoleCounts[id] || 0) + 1; });
+      const filterBtn = document.getElementById("toggleRoleGuideFilterBtn");
+      if (filterBtn) {
+        filterBtn.textContent = appState.roleGuideBoardOnly ? "顯示全部 19 位角色" : "只看本局角色";
+      }
+      const roleGuideEl = document.getElementById("roleSkillsContainer");
+      if (roleGuideEl) {
+        const groups = [
+          { camp: "wolf", title: "🐺 狼人陣營", tagCls: "wolf", campLabel: "狼陣營" },
+          { camp: "god", title: "🔮 神職陣營", tagCls: "god", campLabel: "神職" },
+          { camp: "vil", title: "🧑 平民陣營", tagCls: "vil", campLabel: "平民" }
+        ];
+        roleGuideEl.innerHTML = groups.map(g => {
+          const list = ROLES.filter(r => r.camp === g.camp && (!appState.roleGuideBoardOnly || boardRoleCounts[r.id]));
+          if (list.length === 0) return "";
+          return `
+            <div class="role-guide-group">
+              <h3 class="role-guide-group-title">${g.title} <span class="tag ${g.tagCls}">${list.length} 位</span></h3>
+              <div class="role-guide-grid">
+                ${list.map(r => {
+                  const info = ROLE_SKILLS[r.id] || { timing: "", desc: "" };
+                  const inBoardCnt = boardRoleCounts[r.id] || 0;
+                  return `
+                    <div class="role-guide-card ${g.camp} ${inBoardCnt ? "in-board" : ""}">
+                      <div class="role-guide-head">
+                        <span class="role-guide-name">${r.name}</span>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                          ${inBoardCnt ? `<span class="tag gold">本局${inBoardCnt > 1 ? ` ×${inBoardCnt}` : ""}</span>` : ""}
+                          <span class="tag ${g.tagCls}">${g.campLabel}</span>
+                        </div>
+                      </div>
+                      <div class="role-guide-timing">${info.timing}</div>
+                      <div class="role-guide-desc">${info.desc}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
       enhanceAllSelects();
+    }
+
+    // Registering a role can make text elsewhere on the page appear, disappear or wrap. Keep the clicked
+    // row where it is, otherwise it slides away and the mouse ends up on a different number.
+    function clickNumber(btn, action) {
+      const onclick = btn.getAttribute("onclick");
+      const sameButtons = () => [...document.querySelectorAll("#phaseContentContainer .num-btn")]
+        .filter(b => b.getAttribute("onclick") === onclick);
+      const nth = sameButtons().indexOf(btn); // some roles have two rows with identical buttons, e.g. 狼美人
+      const top = btn.parentElement.getBoundingClientRect().top;
+      action();
+      const redrawn = sameButtons()[nth];
+      if (!redrawn) return;
+      const moved = () => redrawn.parentElement.getBoundingClientRect().top - top;
+      const scrollBack = () => window.scrollBy({ top: moved(), behavior: "instant" });
+      if (Math.abs(moved()) >= 1) scrollBack();
+      if (moved() >= 1) {
+        // Already at the end of a page that just got shorter: make room to scroll (renderAll removes it again)
+        document.body.style.minHeight = `${document.documentElement.scrollHeight + moved()}px`;
+        scrollBack();
+      }
     }
 
     function makeSeatButtonsHtml(m, opts) {
@@ -3355,8 +4001,8 @@
         const disabled = isDisabled ? isDisabled(p) : false;
         const active = isActive ? isActive(p) : false;
         const sub = ROLE_MAP[p.role]?.short || "·";
-        const cls = `num-btn ${active ? activeClass : ""}`;
-        return `<button type="button" class="${cls}" ${disabled ? "disabled" : ""} onclick="${onClickExpr(p.seat)}">
+        const cls = `num-btn ${!p.alive ? "is-dead" : ""} ${active ? activeClass : ""}`.trim();
+        return `<button type="button" class="${cls}" ${disabled ? "disabled" : ""} onclick="clickNumber(this, () => ${onClickExpr(p.seat)})">
           <span class="seat-num">${p.seat}</span>
           ${showSub ? `<span class="seat-sub">${p.alive ? sub : "亡"}</span>` : ""}
         </button>`;
@@ -4000,18 +4646,92 @@
       `;
     }
 
+    function buildSpeakOrderGuidance(m, deadList, sheriffDiedLastNight) {
+      const deadCount = deadList.length;
+      const singleRule = m.houseRules.singleDeathSpeakRule || "dead_only";
+      const skipSheriff = (m.houseRules.deadOrderSkipSheriff || "skip") === "skip";
+
+      let choiceText = "警左或警右";
+      let usesDeadOrder = false;
+      if (deadCount === 1) {
+        if (singleRule === "dead_only") {
+          choiceText = "死左或死右";
+          usesDeadOrder = true;
+        } else if (singleRule === "sheriff_only") {
+          choiceText = "警左或警右";
+          usesDeadOrder = false;
+        } else {
+          choiceText = "死左、死右、警左或警右";
+          usesDeadOrder = true;
+        }
+      }
+
+      if (!m.sheriffSeat) {
+        return {
+          speechLine: deadCount === 1
+            ? `目前無警長，由上帝決定從 ${deadList[0].seat} 號的死左或死右開始發言。`
+            : "目前無警長，由上帝依規則決定發言順序開始發言。",
+          note: "（本局目前無警長／警徽已撕毀，由上帝依規則指定起點與方向）"
+        };
+      }
+
+      if (sheriffDiedLastNight) {
+        const skipNote = usesDeadOrder
+          ? (skipSheriff
+              ? "採死左／死右時輪到新警長先跳過並於末置位歸票"
+              : "採死左／死右時不跳過新警長，全員講完再由警長歸票")
+          : "平安夜／多人倒牌或依房規改採警左／警右";
+        return {
+          speechLine: `警長 ${m.sheriffSeat} 號昨晚倒牌，請先處理警徽移交或撕毀，再請警長選擇${choiceText}開始發言。`,
+          note: `（請先於下方選擇警徽移交或撕毀；${skipNote}）`
+        };
+      }
+
+      let note = "";
+      if (usesDeadOrder) {
+        const rulePrefix = singleRule === "both" ? "單死可四選一，若採死左／死右" : "單死採死左／死右";
+        note = skipSheriff
+          ? `（依房規：${rulePrefix}，輪到警長 ${m.sheriffSeat} 號時【先跳過】，最後由警長末置位發言並歸票）`
+          : `（依房規：${rulePrefix}，【不跳過】警長 ${m.sheriffSeat} 號，依座位順序輪到即發言，全員講完後再由警長歸票）`;
+      } else if (deadCount === 1) {
+        note = `（依房規：單死改採警左／警右，由警長 ${m.sheriffSeat} 號左手邊順時針／右手邊逆時針開始，最後由警長歸票）`;
+      } else {
+        note = `（${deadCount === 0 ? "平安夜" : "多人倒牌"}採警左／警右：由警長 ${m.sheriffSeat} 號左手邊順時針／右手邊逆時針開始，最後由警長歸票）`;
+      }
+
+      return {
+        speechLine: `請警長選擇${choiceText}開始發言。`,
+        note
+      };
+    }
+
     function renderDayPhase(m, rec, board, container) {
       const n = m.currentNight;
       const alivePlayers = m.players.filter(p => p.alive);
       const deadList = rec.resolvedDeaths || [];
 
-      const deathAnnouncementText = deadList.length === 0
-        ? "<strong>昨晚是平安夜。</strong>"
-        : `<strong>昨晚死亡的是 ${deadList.map(x => `${x.seat} 號`).join("、")}玩家${deadList.length >= 2 ? "（不分先後）" : ""}。</strong>`;
+      const sheriffPlayer = m.sheriffSeat ? m.players.find(p => p.seat === m.sheriffSeat) : null;
+      const sheriffDead = Boolean(sheriffPlayer && !sheriffPlayer.alive);
+      const sheriffDiedLastNight = sheriffDead && deadList.some(d => d.seat === m.sheriffSeat);
+      const sheriffDiedDuringDay = sheriffDead && !sheriffDiedLastNight;
+
+      const speakOrder = buildSpeakOrderGuidance(m, deadList, sheriffDiedLastNight);
+      const deadSeatsText = deadList.map(x => `${x.seat} 號`).join("、");
+      const day1HasLastWords = n === 1 && deadList.length > 0 && m.houseRules.firstNightLastWords === "yes";
+
+      const day1DeathScriptHtml = deadList.length === 0
+        ? `<div class="script-line"><span class="script-badge">口播 4</span><strong>昨晚是平安夜。${speakOrder.speechLine}</strong><div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${speakOrder.note}</div></div>`
+        : (day1HasLastWords
+            ? `<div class="script-line"><span class="script-badge">口播 4</span><strong>昨晚 ${deadSeatsText}玩家死亡${deadList.length >= 2 ? "（不分先後）" : ""}。請發表遺言。</strong><div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">（等待玩家發表完遺言後，再唸下方發言順序口播）</div></div>`
+            : `<div class="script-line"><span class="script-badge">口播 4</span><strong>昨晚 ${deadSeatsText}玩家死亡${deadList.length >= 2 ? "（不分先後）" : ""}，首夜無遺言。${speakOrder.speechLine}</strong><div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${speakOrder.note}</div></div>`);
+
+      const day1AfterLastWordsScriptHtml = day1HasLastWords
+        ? `<div class="script-line" style="margin-top:12px; margin-bottom:0;"><span class="script-badge">口播 5</span><strong>${speakOrder.speechLine}</strong><div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">（等待玩家發表完遺言後唸出）${speakOrder.note}</div></div>`
+        : "";
 
       const day2DawnLine = deadList.length === 0
-        ? "<strong>天亮了，請大家睜眼。昨晚是平安夜。</strong>"
-        : `<strong>天亮了，請大家睜眼。昨晚死亡的是 ${deadList.map(x => `${x.seat} 號`).join("、")}玩家${deadList.length >= 2 ? "（不分先後）" : ""}。</strong>`;
+        ? `<strong>天亮了，請大家睜眼。昨晚是平安夜。${speakOrder.speechLine}</strong><div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${speakOrder.note}</div>`
+        : `<strong>天亮了，請大家睜眼。昨晚死亡的是 ${deadSeatsText}玩家${deadList.length >= 2 ? "（不分先後）" : ""}。${speakOrder.speechLine}</strong><div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${speakOrder.note}</div>`;
 
       const deathDetailHtml = deadList.length === 0
         ? `<div class="hint-line good">✨ 昨晚結算：平安夜（無人倒牌）</div>`
@@ -4050,11 +4770,6 @@
       const hasIdiot = board.roles.includes("idiot") || m.players.some(p => p.role === "idiot");
       const idiotPlayer = m.players.find(p => p.role === "idiot" && p.alive);
       const aliveWolves = alivePlayers.filter(p => isWolfCamp(p.role) || p.role === "");
-
-      const sheriffPlayer = m.sheriffSeat ? m.players.find(p => p.seat === m.sheriffSeat) : null;
-      const sheriffDead = Boolean(sheriffPlayer && !sheriffPlayer.alive);
-      const sheriffDiedLastNight = sheriffDead && deadList.some(d => d.seat === m.sheriffSeat);
-      const sheriffDiedDuringDay = sheriffDead && !sheriffDiedLastNight;
 
       const buildSheriffTransferDropdown = (id, titleText) => `
         <div class="sheriff-transfer-box">
@@ -4128,6 +4843,9 @@
 
         <div class="day-card">
           <h3 class="day-card-title">⚖️ 第 ${n} 天白天公投放逐</h3>
+          <div class="script-line" style="margin-bottom:10px;">
+            <span class="script-badge">投票口播</span><strong>現在開始放逐投票。倒數三秒之後請大家投票。3、2、1，請投票。</strong>
+          </div>
           <div class="day-action-row">
             <select id="dayBanishSelect" class="inline-select" aria-label="白天放逐玩家">
               <option value="">（平安日／無人放逐）</option>
@@ -4149,8 +4867,19 @@
         </div>
       `;
 
-      // DAY 1: Sheriff Election FIRST (Stand up -> Dawn open eyes -> Pick Sheriff -> THEN reveal last night's deaths!)
+      // DAY 1: Sheriff Election FIRST (Stand up -> Dawn open eyes -> Pick Sheriff -> Announce Winner -> THEN reveal last night's deaths!)
       if (n === 1) {
+        const electedSheriffSeat = rec.day1ElectedSheriff || (!m.sheriffDestroyed ? m.sheriffSeat : null);
+        const day1ElectedScriptHtml = rec.day1SheriffDone
+          ? `<div class="script-line" style="margin-top:10px;">
+              <span class="script-badge">口播 3</span><strong>${
+                electedSheriffSeat
+                  ? `恭喜 ${electedSheriffSeat} 號玩家當選警長。`
+                  : (m.sheriffDestroyed ? "警徽已撕毀，本局無警長。" : "無人當選警長（流警徽），本局無警長。")
+              }</strong>
+            </div>`
+          : "";
+
         const day1SheriffCard = `
           <div class="day-card">
             <h3 class="day-card-title">🎖️ 第 1 天警長競選（先選警長，再報昨晚刀口）</h3>
@@ -4175,6 +4904,7 @@
                     : `<span class="tag">${m.sheriffDestroyed ? "警徽已撕毀" : "流警徽（無警長）"}</span>`)
                 : `<span class="tag copper">尚未選擇警徽歸屬</span>`}
             </div>
+            ${day1ElectedScriptHtml}
           </div>
         `;
 
@@ -4197,12 +4927,13 @@
         const day1DeathCard = `
           <div class="day-card">
             <h3 class="day-card-title">📢 第 1 天 — 公布昨晚刀口</h3>
-            <div class="script-line"><span class="script-badge">口播 3</span>${deathAnnouncementText}</div>
+            ${day1DeathScriptHtml}
             ${deathDetailHtml}
             ${lwHint ? `<div class="hint-line">${lwHint}</div>` : ""}
             ${dawnCues.map(c => `<div class="hint-line warn">${c}</div>`).join("")}
             ${rec.nightNotes && rec.nightNotes.length ? `<ul class="cue-list">${rec.nightNotes.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
             ${sheriffDiedLastNight ? buildSheriffTransferDropdown("nightSheriffTransferSelect", `🎖️ 警長 ${m.sheriffSeat} 號昨晚中刀／倒牌！公布刀口後請立即選擇警徽去向：`) : ""}
+            ${day1AfterLastWordsScriptHtml}
           </div>
         `;
 
@@ -4686,6 +5417,7 @@
 
     function renderAll() {
       const m = getMode();
+      document.body.style.minHeight = ""; // set by clickNumber()
       document.body.classList.toggle("large-text", appState.largeText);
       document.getElementById("fontToggleBtn").textContent = appState.largeText ? "Aa 大字體" : "Aa 標準字體";
 
