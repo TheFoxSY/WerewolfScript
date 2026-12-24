@@ -1121,16 +1121,19 @@
     .compact-nums button {min-height:38px;}
     .section-head .btn {font-size:.8rem;}
     .hidden,[hidden] {display:none!important;}
+    /* Three player counts have to fit next to the title without a second row */
+    @media (max-width:399px) {.topbar .seg-btn {padding-inline:6px;word-spacing:-2px;}}
+    @media (max-width:389px) {.topbar .seg-btn {padding-inline:5px;}}
     @media (max-width:374px) {
       .app-shell {padding-inline:7px;}
       .topbar {padding:8px;gap:4px;}
-      .topbar .seg-btn {padding-inline:6px;}
       .brand-title {font-size:.93rem;}
       .topbar-controls {gap:4px;}
       .section-card {padding:10px;}
       .active-seat-bar .btn {padding:5px 8px;}
       .mode-pill {font-size:.8rem;}
     }
+    @media (min-width:340px) and (max-width:359px) {.topbar .btn {padding-inline:7px;}}
     @media (max-width:339px){.topbar-controls{width:100%;justify-content:space-between}.pad-btn{font-size:.86rem}.active-seat-bar{flex-wrap:wrap}.seg-btn{padding:5px 6px;}}
     @media (min-width:700px){.mode-bar{grid-template-columns:repeat(9,1fr)}.mode-pill{font-size:.77rem}.section-card{padding:17px}.nav-tab{flex-direction:row;gap:8px;font-size:.9rem}.nav-steps .nav-tab{width:auto;padding:4px 14px}.all-table td,.all-table th{padding:9px}.all-table .c-pill{font-size:.76rem;padding:2px 5px}.all-table .note-row td{padding:0 14px 11px 9px}}
     @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1145,6 +1148,7 @@
       </div>
       <div class="topbar-controls">
         <div class="seg-group" role="group" aria-label="人數切換">
+          <button type="button" class="seg-btn" data-count="9" onclick="setPlayerCount(9)">9 人</button>
           <button type="button" class="seg-btn" data-count="10" onclick="setPlayerCount(10)">10 人</button>
           <button type="button" class="seg-btn" data-count="12" onclick="setPlayerCount(12)">12 人</button>
         </div>
@@ -1395,7 +1399,6 @@
     }
 
     // Rebuild saved or imported games field by field, so an odd or edited file cannot break the page.
-    // Nine-player games can no longer be started, but ones already on record still open.
     function readGame(raw) {
       const n=raw?.playerCount;
       if(![9,10,12].includes(n)||!Array.isArray(raw.seats)||raw.seats.length!==n)throw Error('unreadable game');
@@ -1556,7 +1559,6 @@
           if(validSeat(old.selectedSeat)) oldView.selectedSeat=old.selectedSeat;
           if(['log','votes','summary','all'].includes(old.activeTab)) oldView.activeTab=old.activeTab;
         });
-        if(state.playerCount===9&&!hasAnyData()) {state=createFreshState();oldView=null;}
         if(broken.length) {
           blocked=true;status='error';
           storageMessage=`${broken.some(b=>b.key!==PAST_KEY)?'存檔':'歷史戰局'}無法讀取，已停止寫入。按「重新開始」會先下載備份，再從能讀取的部分繼續。`;
@@ -1727,7 +1729,7 @@
       openModal(`開啟 ${count} 人新局`,'本局將保留在「歷史」，可回看或繼續編輯。','封存並開局','primary',apply);
     }
     function setPlayerCount(n) { if(n!==state.playerCount)newGame(n); }
-    function requestResetGame(){newGame(state.playerCount===12?12:10);}
+    function requestResetGame(){newGame(state.playerCount);}
     function switchTab(tab) {
       if(tab==='history'&&view.activeTab!=='history')previousTab=view.activeTab;
       // The vote page opens on the election while one is under way, and on the exile once it is settled.
